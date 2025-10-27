@@ -1,0 +1,624 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>交易记录 - 水票管理系统</title>
+    <!-- 引入Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- 引入Font Awesome图标 -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <!-- 引入自定义CSS -->
+    <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+    <!-- 导航栏 -->
+    <nav class="navbar navbar-expand-lg navbar-dark">
+        <div class="container-fluid">
+            <a class="navbar-brand" href="dashboard.html">水票管理系统</a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto">
+                    <li class="nav-item">
+                        <a class="nav-link" href="notifications.html" id="notification-btn">
+                            <i class="fas fa-bell"></i>
+                            <span class="badge bg-danger" id="notification-count">0</span>
+                        </a>
+                    </li>
+                    <li class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle" href="#" id="user-dropdown" role="button" data-bs-toggle="dropdown">
+                            <i class="fas fa-user"></i> <span id="user-name">用户</span>
+                        </a>
+                        <ul class="dropdown-menu dropdown-menu-end">
+                            <li><a class="dropdown-item" href="profile.html">个人信息</a></li>
+                            <li><hr class="dropdown-divider"></li>
+                            <li><a class="dropdown-item" href="#" id="logout-btn">退出登录</a></li>
+                        </ul>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+    
+    <div class="container-fluid">
+        <div class="row">
+            <!-- 侧边栏 -->
+            <div class="col-md-3 sidebar">
+                <nav class="nav flex-column">
+                    <a class="nav-link" href="dashboard.html">
+                        <i class="fas fa-home"></i> 仪表盘
+                    </a>
+                    <a class="nav-link" href="purchase.html">
+                        <i class="fas fa-shopping-cart"></i> 购买水票
+                    </a>
+                    <a class="nav-link active" href="transactions.html">
+                        <i class="fas fa-exchange-alt"></i> 交易记录
+                    </a>
+                    <a class="nav-link" href="balance.html">
+                        <i class="fas fa-wallet"></i> 余额管理
+                    </a>
+                    <a class="nav-link" href="notifications.html">
+                        <i class="fas fa-bell"></i> 通知中心
+                    </a>
+                    <a class="nav-link" href="settings.html">
+                        <i class="fas fa-cog"></i> 设置
+                    </a>
+                </nav>
+            </div>
+            
+            <!-- 主内容区域 -->
+            <div class="col-md-9 main-content">
+                <div class="fade-in">
+                    <h1 class="mb-4">交易记录</h1>
+                    
+                    <!-- 筛选和搜索 -->
+                    <div class="card mb-4">
+                        <div class="card-body">
+                            <div class="row">
+                                <div class="col-md-4">
+                                    <div class="mb-3">
+                                        <label class="form-label">交易类型</label>
+                                        <select class="form-control" id="transaction-type">
+                                            <option value="all">全部类型</option>
+                                            <option value="ticket_purchase">购买水票</option>
+                                            <option value="direct_water">直接购水</option>
+                                            <option value="ticket_used">使用水票</option>
+                                            <option value="recharge">充值</option>
+                                            <option value="refund">退款</option>
+                                        </select>
+                                    </div>
+                                </div>
+                                <div class="col-md-4">
+                                    <div class="mb-3">
+                                        <label class="form-label">日期范围</label>
+                                        <input type="date" class="form-control" id="date-range">
+                                    </div>
+                                </div>
+                                <div class="col-md-4">
+                                    <div class="mb-3">
+                                        <label class="form-label">搜索</label>
+                                        <div class="input-group">
+                                            <input type="text" class="form-control" placeholder="搜索交易号或备注" id="search-input">
+                                            <button class="btn btn-outline-secondary" type="button" id="search-btn">
+                                                <i class="fas fa-search"></i>
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- 交易统计 -->
+                    <div class="row mb-4">
+                        <div class="col-md-4">
+                            <div class="stats-card bg-primary">
+                                <div class="stats-number" id="total-transactions">0</div>
+                                <div class="stats-label">交易总数</div>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="stats-card bg-secondary">
+                                <div class="stats-number" id="total-amount">¥0</div>
+                                <div class="stats-label">交易总额</div>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="stats-card bg-success">
+                                <div class="stats-number" id="total-tickets">0</div>
+                                <div class="stats-label">总购水票数</div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- 交易记录表格 -->
+                    <div class="card">
+                        <div class="card-header">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <h5>交易明细</h5>
+                                <div>
+                                    <button class="btn btn-sm btn-outline-secondary" id="export-btn">
+                                        <i class="fas fa-download"></i> 导出
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="card-body">
+                            <div class="table-responsive">
+                                <table class="table">
+                                    <thead>
+                                        <tr>
+                                            <th>交易号</th>
+                                            <th>日期时间</th>
+                                            <th>交易类型</th>
+                                            <th>数量</th>
+                                            <th>金额</th>
+                                            <th>状态</th>
+                                            <th>操作</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="transactions-table-body">
+                                        <tr>
+                                            <td colspan="7" class="text-center">暂无交易记录</td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                            
+                            <!-- 分页 -->
+                            <div class="d-flex justify-content-between mt-4" id="pagination-controls">
+                                <div>
+                                    <span>显示 <span id="showing-range">0-0</span> 条，共 <span id="total-count">0</span> 条</span>
+                                </div>
+                                <div>
+                                    <button class="btn btn-sm btn-outline-secondary" id="prev-page" disabled>上一页</button>
+                                    <button class="btn btn-sm btn-outline-secondary" id="next-page" disabled>下一页</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- 交易详情模态框 -->
+    <div class="modal fade" id="transaction-detail-modal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">交易详情</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body" id="transaction-detail-content">
+                    <!-- 交易详情将通过JavaScript动态填充 -->
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">关闭</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- 消息提示框 -->
+    <div id="message-box" class="message-box" style="display: none;"></div>
+    
+    <!-- 引入Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+    <!-- 引入工具函数 -->
+    <script src="../js/utils.js"></script>
+    
+    <script>
+        // 获取正确的根路径 - 适配本地文件系统和Web服务器环境
+        function getCorrectRootPath() {
+            // 检查是否是本地文件系统环境
+            if (window.location.protocol === 'file:') {
+                // 本地文件系统环境，返回相对路径的父目录
+                return '..';
+            }
+            
+            // 尝试使用工具函数
+            if (typeof getRepoBasePath === 'function') {
+                return getRepoBasePath();
+            }
+            
+            // 备选方案：根据当前URL推断
+            const pathname = window.location.pathname;
+            if (pathname.includes('/student/')) {
+                // 如果在student目录下，返回上层目录
+                return pathname.substring(0, pathname.lastIndexOf('/student/'));
+            }
+            
+            // 默认返回
+            return '/水票计划书';
+        }
+        
+        // 加载交易记录
+        function loadTransactions() {
+            try {
+                const currentUser = getCurrentUser();
+                let transactions = getUserTransactions(currentUser.username);
+                
+                // 应用筛选条件
+                const transactionType = document.getElementById('transaction-type').value;
+                const dateFilter = document.getElementById('date-range').value;
+                const searchTerm = document.getElementById('search-input').value.toLowerCase();
+                
+                // 筛选交易记录
+                let filteredTransactions = transactions.filter(transaction => {
+                    // 类型筛选
+                    if (transactionType !== 'all' && transaction.type && transaction.type !== transactionType) {
+                        return false;
+                    }
+                    
+                    // 日期筛选
+                    if (dateFilter) {
+                        const transactionDate = transaction.date.split(' ')[0];
+                        if (transactionDate !== dateFilter) {
+                            return false;
+                        }
+                    }
+                    
+                    // 搜索筛选
+                    if (searchTerm && 
+                        !transaction.id.toLowerCase().includes(searchTerm) && 
+                        !(transaction.remark && transaction.remark.toLowerCase().includes(searchTerm))) {
+                        return false;
+                    }
+                    
+                    return true;
+                });
+                
+                // 按日期降序排序
+                filteredTransactions.sort((a, b) => new Date(b.date) - new Date(a.date));
+                
+                // 更新统计信息
+                updateStatistics(filteredTransactions);
+                
+                // 渲染交易记录表格
+                renderTransactionsTable(filteredTransactions);
+                
+            } catch (error) {
+                console.error('加载交易记录出错:', error);
+                showMessage('加载交易记录失败，请重试', 'error');
+            }
+        }
+        
+        // 更新统计信息
+        function updateStatistics(transactions) {
+            const totalTransactions = transactions.length;
+            const totalAmount = transactions.reduce((sum, t) => sum + (t.totalPrice || 0), 0);
+            const totalTickets = transactions.reduce((sum, t) => sum + (t.quantity || 0), 0);
+            
+            document.getElementById('total-transactions').textContent = totalTransactions;
+            document.getElementById('total-amount').textContent = `¥${totalAmount.toFixed(2)}`;
+            document.getElementById('total-tickets').textContent = totalTickets;
+        }
+        
+        // 渲染交易记录表格
+        let currentPage = 1;
+        const recordsPerPage = 10;
+        let allTransactions = [];
+        
+        function renderTransactionsTable(transactions) {
+            allTransactions = transactions;
+            currentPage = 1;
+            renderCurrentPage();
+        }
+        
+        function renderCurrentPage() {
+            const startIndex = (currentPage - 1) * recordsPerPage;
+            const endIndex = startIndex + recordsPerPage;
+            const currentPageTransactions = allTransactions.slice(startIndex, endIndex);
+            
+            const tableBody = document.getElementById('transactions-table-body');
+            
+            if (currentPageTransactions.length === 0) {
+                tableBody.innerHTML = '<tr><td colspan="7" class="text-center">暂无交易记录</td></tr>';
+            } else {
+                tableBody.innerHTML = '';
+                currentPageTransactions.forEach(transaction => {
+                    const row = document.createElement('tr');
+                    const transactionType = transaction.type || 'ticket_purchase';
+                    const typeText = {
+                        'ticket_purchase': '购买水票',
+                        'direct_water': '直接购水',
+                        'ticket_used': '使用水票',
+                        'recharge': '充值',
+                        'refund': '退款'
+                    }[transactionType] || '购买水票';
+                    
+                    // 判断数量单位
+                    const unit = (transactionType === 'direct_water' || transactionType === 'ticket_used') ? '桶' : '张';
+                    
+                    let statusBadge;
+                    if (transaction.status === 'success' || transaction.status === 'completed') {
+                        statusBadge = '<span class="badge bg-success">成功</span>';
+                    } else if (transaction.status === 'processing') {
+                        statusBadge = '<span class="badge bg-warning">处理中</span>';
+                    } else {
+                        statusBadge = '<span class="badge bg-danger">失败</span>';
+                    }
+                    
+                    row.innerHTML = `
+                        <td>${transaction.id}</td>
+                        <td>${transaction.date}</td>
+                        <td>${typeText}</td>
+                        <td>${transaction.quantity || 0} ${unit}</td>
+                        <td>¥${transaction.totalPrice.toFixed(2)}</td>
+                        <td>${statusBadge}</td>
+                        <td>
+                            <button class="btn btn-sm btn-outline-primary view-detail" data-id="${transaction.id}">查看详情</button>
+                        </td>
+                    `;
+                    tableBody.appendChild(row);
+                });
+                
+                // 添加查看详情事件
+                document.querySelectorAll('.view-detail').forEach(button => {
+                    button.addEventListener('click', function() {
+                        const transactionId = this.getAttribute('data-id');
+                        showTransactionDetail(transactionId);
+                    });
+                });
+            }
+            
+            // 更新分页信息
+            updatePagination();
+        }
+        
+        // 更新分页控制
+        function updatePagination() {
+            const totalPages = Math.ceil(allTransactions.length / recordsPerPage);
+            const showingStart = allTransactions.length > 0 ? (currentPage - 1) * recordsPerPage + 1 : 0;
+            const showingEnd = Math.min(currentPage * recordsPerPage, allTransactions.length);
+            
+            document.getElementById('showing-range').textContent = `${showingStart}-${showingEnd}`;
+            document.getElementById('total-count').textContent = allTransactions.length;
+            
+            document.getElementById('prev-page').disabled = currentPage <= 1;
+            document.getElementById('next-page').disabled = currentPage >= totalPages;
+        }
+        
+        // 显示交易详情
+        function showTransactionDetail(transactionId) {
+            const transaction = allTransactions.find(t => t.id === transactionId);
+            if (!transaction) return;
+            
+            const detailContent = document.getElementById('transaction-detail-content');
+            const transactionType = transaction.type || 'ticket_purchase';
+            const typeText = {
+                'ticket_purchase': '购买水票',
+                'direct_water': '直接购水',
+                'ticket_used': '使用水票',
+                'recharge': '充值',
+                'refund': '退款'
+            }[transactionType] || '购买水票';
+            
+            // 判断数量单位
+            const unit = (transactionType === 'direct_water' || transactionType === 'ticket_used') ? '桶' : '张';
+            
+            // 构建配送信息（如果有）
+            let deliveryInfo = '';
+            if (transaction.deliveryRequired && (transactionType === 'direct_water' || transactionType === 'ticket_used')) {
+                deliveryInfo = `
+                    <div class="mt-3">
+                        <h6 class="text-primary">配送信息</h6>
+                        <div class="row">
+                            <div class="col-md-12">
+                                <div class="mb-2"><strong>配送地址：</strong>${transaction.deliveryAddress || '未提供'}</div>
+                                <div class="mb-2"><strong>期望时间：</strong>${transaction.deliveryTime || '未指定'}</div>
+                                <div class="mb-2"><strong>联系电话：</strong>${transaction.contactPhone || '未提供'}</div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }
+            
+            detailContent.innerHTML = `
+                <div class="mb-3">
+                    <h6 class="text-primary">交易信息</h6>
+                </div>
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="mb-2"><strong>交易号：</strong>${transaction.id}</div>
+                        <div class="mb-2"><strong>交易类型：</strong>${typeText}</div>
+                        <div class="mb-2"><strong>交易时间：</strong>${transaction.date}</div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="mb-2"><strong>数量：</strong>${transaction.quantity || 0} ${unit}</div>
+                        <div class="mb-2"><strong>交易金额：</strong>¥${transaction.totalPrice.toFixed(2)}</div>
+                        <div class="mb-2"><strong>交易状态：</strong>${transaction.status === 'success' || transaction.status === 'completed' ? '成功' : transaction.status === 'processing' ? '处理中' : '失败'}</div>
+                    </div>
+                </div>
+                ${deliveryInfo}
+                ${transaction.remark ? `<div class="mt-3"><strong>备注：</strong>${transaction.remark}</div>` : ''}
+                <div class="mt-3">
+                    <small class="text-muted">此交易记录仅作为参考，请以实际消费为准。</small>
+                </div>
+            `;
+            
+            const modal = new bootstrap.Modal(document.getElementById('transaction-detail-modal'));
+            modal.show();
+        }
+        
+        // 导出交易记录
+        function exportTransactions() {
+            try {
+                const currentUser = getCurrentUser();
+                const transactions = getUserTransactions(currentUser.username);
+                
+                if (transactions.length === 0) {
+                    showMessage('没有可导出的交易记录', 'info');
+                    return;
+                }
+                
+                // 构建CSV内容
+                let csvContent = '交易号,日期时间,交易类型,数量,金额,状态,备注\n';
+                
+                transactions.forEach(transaction => {
+                    const transactionType = transaction.type || 'ticket_purchase';
+                    const typeText = {
+                'ticket_purchase': '购买水票',
+                'direct_water': '直接购水',
+                'ticket_used': '使用水票',
+                'recharge': '充值',
+                'refund': '退款'
+            }[transactionType] || '购买水票';
+                    
+                    const statusText = transaction.status === 'success' || transaction.status === 'completed' ? '成功' : transaction.status === 'processing' ? '处理中' : '失败';
+                    const remark = transaction.remark || '';
+                    
+                    csvContent += `"${transaction.id}","${transaction.date}","${typeText}","${transaction.quantity || 0}","${transaction.totalPrice.toFixed(2)}","${statusText}","${remark}"\n`;
+                });
+                
+                // 创建下载链接
+                const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+                const url = URL.createObjectURL(blob);
+                const link = document.createElement('a');
+                link.setAttribute('href', url);
+                link.setAttribute('download', `交易记录_${new Date().toLocaleDateString()}.csv`);
+                link.style.visibility = 'hidden';
+                document.body.appendChild(link);
+                link.click();
+                document.body.removeChild(link);
+                
+                showMessage('交易记录导出成功', 'success');
+                
+            } catch (error) {
+                console.error('导出交易记录出错:', error);
+                showMessage('导出失败，请重试', 'error');
+            }
+        }
+        
+        // 显示消息
+        function showMessage(message, type = 'info') {
+            const messageBox = document.getElementById('message-box');
+            messageBox.textContent = message;
+            messageBox.className = 'message-box';
+            
+            // 根据消息类型添加样式
+            if (type === 'success') {
+                messageBox.classList.add('message-success');
+            } else if (type === 'error') {
+                messageBox.classList.add('message-error');
+            } else {
+                messageBox.classList.add('message-info');
+            }
+            
+            messageBox.style.display = 'block';
+            
+            // 3秒后自动隐藏
+            setTimeout(() => {
+                messageBox.style.display = 'none';
+            }, 3000);
+        }
+        
+        // 加载未读通知数量
+        function loadUnreadNotificationCount() {
+            try {
+                const currentUser = getCurrentUser();
+                if (currentUser) {
+                    const notifications = getUserNotifications(currentUser.username);
+                    const unreadCount = notifications.filter(n => !n.isRead).length;
+                    const badge = document.getElementById('notification-count');
+                    
+                    if (unreadCount > 0) {
+                        badge.textContent = unreadCount;
+                        badge.style.display = 'inline-block';
+                    } else {
+                        badge.style.display = 'none';
+                    }
+                }
+            } catch (error) {
+                console.error('加载通知数量出错:', error);
+            }
+        }
+        
+        // 页面加载时检查登录状态
+        document.addEventListener('DOMContentLoaded', function() {
+            const rootPath = getCorrectRootPath();
+            
+            // 检查登录状态
+            try {
+                if (!isLoggedIn()) {
+                    console.log('未登录，重定向到登录页');
+                    // 根据环境使用正确的路径
+                    if (window.location.protocol === 'file:') {
+                        window.location.href = '../index.html';
+                    } else {
+                        window.location.href = `${rootPath}/index.html`;
+                    }
+                    return;
+                }
+                
+                const currentUser = getCurrentUser();
+                // 验证用户角色
+                if (!currentUser || currentUser.role !== 'student') {
+                    console.log('用户角色不正确或获取失败');
+                    logout();
+                    return;
+                }
+                
+                // 更新用户信息
+                document.getElementById('user-name').textContent = currentUser.name || '未知用户';
+                
+                // 加载交易记录
+                loadTransactions();
+                
+                // 退出登录事件
+                document.getElementById('logout-btn').addEventListener('click', function() {
+                    logout();
+                });
+                
+                // 筛选事件
+                document.getElementById('transaction-type').addEventListener('change', loadTransactions);
+                document.getElementById('date-range').addEventListener('change', loadTransactions);
+                document.getElementById('search-btn').addEventListener('click', loadTransactions);
+                document.getElementById('search-input').addEventListener('keypress', function(e) {
+                    if (e.key === 'Enter') {
+                        loadTransactions();
+                    }
+                });
+                
+                // 分页事件
+                document.getElementById('prev-page').addEventListener('click', function() {
+                    if (currentPage > 1) {
+                        currentPage--;
+                        renderCurrentPage();
+                    }
+                });
+                
+                document.getElementById('next-page').addEventListener('click', function() {
+                    const totalPages = Math.ceil(allTransactions.length / recordsPerPage);
+                    if (currentPage < totalPages) {
+                        currentPage++;
+                        renderCurrentPage();
+                    }
+                });
+                
+                // 导出按钮事件
+                document.getElementById('export-btn').addEventListener('click', exportTransactions);
+                
+                // 加载通知数量
+                loadUnreadNotificationCount();
+                
+                // 添加调试信息
+                console.log('当前环境:', window.location.protocol === 'file:' ? '本地文件系统' : 'Web服务器');
+                console.log('推断的根路径:', rootPath);
+                
+            } catch (error) {
+                console.error('检查登录状态时出错:', error);
+                // 出错时重定向到登录页
+                if (window.location.protocol === 'file:') {
+                    window.location.href = '../index.html';
+                } else {
+                    window.location.href = `${rootPath}/index.html`;
+                }
+            }
+        });
+    </script>
+</body>
+</html>

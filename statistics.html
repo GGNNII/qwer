@@ -1,0 +1,1204 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>统计分析 - 水票管理系统</title>
+    <!-- 引入Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- 引入Font Awesome图标 -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <!-- 引入Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- 引入自定义CSS -->
+    <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+    <!-- 导航栏 -->
+    <nav class="navbar navbar-expand-lg navbar-dark">
+        <div class="container-fluid">
+            <a class="navbar-brand" href="dashboard.html">水票管理系统 - 管理员</a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto">
+                    <li class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle" href="#" id="user-dropdown" role="button" data-bs-toggle="dropdown">
+                            <i class="fas fa-user-shield"></i> <span id="user-name">管理员</span>
+                        </a>
+                        <ul class="dropdown-menu dropdown-menu-end">
+                            <li><a class="dropdown-item" href="settings.html">系统设置</a></li>
+                            <li><hr class="dropdown-divider"></li>
+                            <li><a class="dropdown-item" href="#" id="logout-btn">退出登录</a></li>
+                        </ul>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+    
+    <div class="container-fluid">
+        <div class="row">
+            <!-- 侧边栏 -->
+            <div class="col-md-3 sidebar">
+                <nav class="nav flex-column">
+                    <a class="nav-link" href="dashboard.html">
+                        <i class="fas fa-home"></i> 仪表盘
+                    </a>
+                    <a class="nav-link" href="users.html">
+                        <i class="fas fa-users"></i> 用户管理
+                    </a>
+                    <a class="nav-link" href="inventory.html">
+                        <i class="fas fa-boxes"></i> 库存管理
+                    </a>
+                    <a class="nav-link" href="transactions.html">
+                        <i class="fas fa-exchange-alt"></i> 交易记录
+                    </a>
+                    <a class="nav-link active" href="statistics.html">
+                        <i class="fas fa-chart-bar"></i> 统计分析
+                    </a>
+                    <a class="nav-link" href="notifications.html">
+                        <i class="fas fa-bullhorn"></i> 通知管理
+                    </a>
+                    <a class="nav-link" href="settings.html">
+                        <i class="fas fa-cog"></i> 系统设置
+                    </a>
+                </nav>
+            </div>
+            
+            <!-- 主内容区域 -->
+            <div class="col-md-9 main-content">
+                <div class="fade-in">
+                    <div class="d-flex justify-content-between align-items-center mb-4">
+                        <h1>统计分析</h1>
+                        <div class="btn-group">
+                            <button id="refresh-stats-btn" class="btn btn-outline-secondary">
+                                <i class="fas fa-sync-alt"></i> 刷新
+                            </button>
+                            <button id="export-stats-btn" class="btn btn-secondary ms-2">
+                                <i class="fas fa-download"></i> 导出报告
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <!-- 统计时间选择器 -->
+                    <div class="card mb-4">
+                        <div class="card-body">
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <label for="stats-date-range" class="form-label">统计时间范围</label>
+                                    <select class="form-select" id="stats-date-range">
+                                        <option value="week">最近7天</option>
+                                        <option value="month" selected>最近30天</option>
+                                        <option value="quarter">最近90天</option>
+                                        <option value="year">最近1年</option>
+                                    </select>
+                                </div>
+                                <div class="col-md-6 d-flex align-items-end">
+                                    <button id="apply-date-range-btn" class="btn btn-primary w-100">应用时间范围</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- 关键指标卡片 -->
+                    <div class="row mb-4">
+                        <div class="col-md-3">
+                            <div class="card stats-card">
+                                <div class="card-body">
+                                    <h5 class="card-title">总销售额</h5>
+                                    <p class="card-text text-primary fs-3" id="total-sales">¥0.00</p>
+                                    <p class="card-text text-muted"><span id="sales-change" class="text-success"><i class="fas fa-arrow-up"></i> 0.00%</span> 较上期</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="card stats-card">
+                                <div class="card-body">
+                                    <h5 class="card-title">活跃用户</h5>
+                                    <p class="card-text text-success fs-3" id="active-users">0</p>
+                                    <p class="card-text text-muted"><span id="users-change" class="text-success"><i class="fas fa-arrow-up"></i> 0.00%</span> 较上期</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="card stats-card">
+                                <div class="card-body">
+                                    <h5 class="card-title">平均订单</h5>
+                                    <p class="card-text text-info fs-3" id="avg-order">¥0.00</p>
+                                    <p class="card-text text-muted"><span id="avg-order-change" class="text-success"><i class="fas fa-arrow-up"></i> 0.00%</span> 较上期</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="card stats-card">
+                                <div class="card-body">
+                                    <h5 class="card-title">外送服务占比</h5>
+                                    <p class="card-text text-warning fs-3" id="delivery-ratio">0%</p>
+                                    <p class="card-text text-muted"><span id="delivery-ratio-change" class="text-success"><i class="fas fa-arrow-up"></i> 0.00%</span> 较上期</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- 销售趋势图表 -->
+                    <div class="row mb-4">
+                        <div class="col-md-12">
+                            <div class="card">
+                                <div class="card-body">
+                                    <h5 class="card-title">销售趋势</h5>
+                                    <div class="chart-container">
+                                        <canvas id="sales-trend-chart"></canvas>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- 收入来源分析和用户增长 -->
+                    <div class="row mb-4">
+                        <div class="col-md-6">
+                            <div class="card">
+                                <div class="card-body">
+                                    <h5 class="card-title">收入来源分析</h5>
+                                    <div class="chart-container" style="height: 300px;">
+                                        <canvas id="revenue-sources-chart"></canvas>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="card">
+                                <div class="card-body">
+                                    <h5 class="card-title">用户增长趋势</h5>
+                                    <div class="chart-container" style="height: 300px;">
+                                        <canvas id="user-growth-chart"></canvas>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- 商品销售排行和库存状态 -->
+                    <div class="row mb-4">
+                        <div class="col-md-6">
+                            <div class="card">
+                                <div class="card-body">
+                                    <h5 class="card-title">商品销售排行</h5>
+                                    <div class="chart-container" style="height: 300px;">
+                                        <canvas id="product-ranking-chart"></canvas>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="card">
+                                <div class="card-body">
+                                    <h5 class="card-title">库存状态</h5>
+                                    <div class="chart-container" style="height: 300px;">
+                                        <canvas id="inventory-status-chart"></canvas>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- 外送服务统计 -->
+                    <div class="row mb-4">
+                        <div class="col-md-12">
+                            <div class="card">
+                                <div class="card-body">
+                                    <h5 class="card-title">外送服务统计</h5>
+                                    <div class="chart-container">
+                                        <canvas id="delivery-stats-chart"></canvas>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- 详细统计表格 -->
+                    <div class="row mb-4">
+                        <div class="col-md-12">
+                            <div class="card">
+                                <div class="card-body">
+                                    <h5 class="card-title">详细统计数据</h5>
+                                    <div class="table-responsive">
+                                        <table class="table table-hover">
+                                            <thead>
+                                                <tr>
+                                                    <th>日期</th>
+                                                    <th>销售额</th>
+                                                    <th>订单数</th>
+                                                    <th>水票销售</th>
+                                                    <th>水销售</th>
+                                                    <th>外送服务</th>
+                                                    <th>活跃用户</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody id="detailed-stats-table-body">
+                                                <tr>
+                                                    <td colspan="7" class="text-center">加载中...</td>
+                                                </tr>
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- 消息提示框 -->
+    <div id="message-box" class="message-box" style="display: none;"></div>
+    
+    <!-- 引入Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+    <!-- 引入工具函数 -->
+    <script src="../js/utils.js"></script>
+    
+    <script>
+        // 获取正确的根路径 - 适配本地文件系统和Web服务器环境
+        function getCorrectRootPath() {
+            // 检查是否是本地文件系统环境
+            if (window.location.protocol === 'file:') {
+                // 本地文件系统环境，返回相对路径的父目录
+                return '..';
+            }
+            
+            // 尝试使用工具函数
+            if (typeof getRepoBasePath === 'function') {
+                return getRepoBasePath();
+            }
+            
+            // 备选方案：根据当前URL推断
+            const pathname = window.location.pathname;
+            if (pathname.includes('/admin/')) {
+                // 如果在admin目录下，返回上层目录
+                return pathname.substring(0, pathname.lastIndexOf('/admin/'));
+            }
+            
+            // 默认返回
+            return '/水票计划书';
+        }
+        
+        // 全局变量
+        let currentDateRange = 'month';
+        let salesTrendChart = null;
+        let revenueSourcesChart = null;
+        let userGrowthChart = null;
+        let productRankingChart = null;
+        let inventoryStatusChart = null;
+        let deliveryStatsChart = null;
+        
+        // 加载统计数据
+        function loadStatistics() {
+            try {
+                // 获取所有交易和用户数据
+                const allTransactions = getAllTransactions();
+                const allUsers = getAllUsers();
+                const inventory = getInventory();
+                
+                // 根据选择的时间范围筛选数据
+                const { startDate, endDate } = getDateRangeForStats(currentDateRange);
+                const filteredTransactions = allTransactions.filter(t => {
+                    const transactionDate = new Date(t.timestamp);
+                    return transactionDate >= startDate && transactionDate <= endDate;
+                });
+                
+                // 计算关键指标
+                calculateKeyMetrics(filteredTransactions, allUsers, inventory);
+                
+                // 生成详细统计数据
+                generateDetailedStats(filteredTransactions, startDate, endDate);
+                
+                // 生成图表
+                renderSalesTrendChart(filteredTransactions, startDate, endDate);
+                renderRevenueSourcesChart(filteredTransactions);
+                renderUserGrowthChart(allUsers, startDate, endDate);
+                renderProductRankingChart(filteredTransactions);
+                renderInventoryStatusChart(inventory);
+                renderDeliveryStatsChart(filteredTransactions);
+                
+            } catch (error) {
+                console.error('加载统计数据出错:', error);
+                showMessage('加载统计数据失败', 'error');
+            }
+        }
+        
+        // 获取统计日期范围
+        function getDateRangeForStats(rangeType) {
+            const endDate = new Date();
+            const startDate = new Date();
+            
+            switch (rangeType) {
+                case 'week':
+                    startDate.setDate(endDate.getDate() - 6);
+                    break;
+                case 'month':
+                    startDate.setDate(endDate.getDate() - 29);
+                    break;
+                case 'quarter':
+                    startDate.setDate(endDate.getDate() - 89);
+                    break;
+                case 'year':
+                    startDate.setDate(endDate.getDate() - 364);
+                    break;
+                default:
+                    startDate.setDate(endDate.getDate() - 29);
+            }
+            
+            // 设置开始日期为当天0点
+            startDate.setHours(0, 0, 0, 0);
+            // 设置结束日期为当天23:59:59
+            endDate.setHours(23, 59, 59, 999);
+            
+            return { startDate, endDate };
+        }
+        
+        // 计算关键指标
+        function calculateKeyMetrics(transactions, users, inventory) {
+            // 计算当前期间的指标
+            const totalSales = transactions.reduce((sum, t) => sum + Math.abs(t.amount), 0);
+            const activeUsersCount = new Set(transactions.map(t => t.username)).size;
+            const orderCount = transactions.length;
+            const avgOrder = orderCount > 0 ? totalSales / orderCount : 0;
+            
+            // 计算外送服务占比
+            const deliveryTransactions = transactions.filter(t => t.type === 'delivery');
+            const deliveryAmount = deliveryTransactions.reduce((sum, t) => sum + Math.abs(t.amount), 0);
+            const deliveryRatio = totalSales > 0 ? (deliveryAmount / totalSales) * 100 : 0;
+            
+            // 计算上期数据（用于比较）
+            const currentPeriod = getDateRangeForStats(currentDateRange);
+            const daysInCurrentPeriod = Math.ceil((currentPeriod.endDate - currentPeriod.startDate) / (1000 * 60 * 60 * 24)) + 1;
+            
+            const previousStartDate = new Date(currentPeriod.startDate);
+            previousStartDate.setDate(previousStartDate.getDate() - daysInCurrentPeriod);
+            const previousEndDate = new Date(currentPeriod.startDate);
+            previousEndDate.setHours(23, 59, 59, 999);
+            previousEndDate.setDate(previousEndDate.getDate() - 1);
+            
+            const previousTransactions = getAllTransactions().filter(t => {
+                const transactionDate = new Date(t.timestamp);
+                return transactionDate >= previousStartDate && transactionDate <= previousEndDate;
+            });
+            
+            // 上期指标
+            const previousSales = previousTransactions.reduce((sum, t) => sum + Math.abs(t.amount), 0);
+            const previousActiveUsers = new Set(previousTransactions.map(t => t.username)).size;
+            const previousOrderCount = previousTransactions.length;
+            const previousAvgOrder = previousOrderCount > 0 ? previousSales / previousOrderCount : 0;
+            
+            const previousDeliveryTransactions = previousTransactions.filter(t => t.type === 'delivery');
+            const previousDeliveryAmount = previousDeliveryTransactions.reduce((sum, t) => sum + Math.abs(t.amount), 0);
+            const previousDeliveryRatio = previousSales > 0 ? (previousDeliveryAmount / previousSales) * 100 : 0;
+            
+            // 计算变化率
+            const salesChange = calculateChangeRate(totalSales, previousSales);
+            const usersChange = calculateChangeRate(activeUsersCount, previousActiveUsers);
+            const avgOrderChange = calculateChangeRate(avgOrder, previousAvgOrder);
+            const deliveryRatioChange = calculateChangeRate(deliveryRatio, previousDeliveryRatio);
+            
+            // 更新UI
+            document.getElementById('total-sales').textContent = `¥${totalSales.toFixed(2)}`;
+            document.getElementById('active-users').textContent = activeUsersCount;
+            document.getElementById('avg-order').textContent = `¥${avgOrder.toFixed(2)}`;
+            document.getElementById('delivery-ratio').textContent = `${deliveryRatio.toFixed(1)}%`;
+            
+            updateChangeIndicator('sales-change', salesChange);
+            updateChangeIndicator('users-change', usersChange);
+            updateChangeIndicator('avg-order-change', avgOrderChange);
+            updateChangeIndicator('delivery-ratio-change', deliveryRatioChange);
+        }
+        
+        // 计算变化率
+        function calculateChangeRate(current, previous) {
+            if (previous === 0) return current > 0 ? 100 : 0;
+            return ((current - previous) / previous) * 100;
+        }
+        
+        // 更新变化指示器
+        function updateChangeIndicator(elementId, changeRate) {
+            const element = document.getElementById(elementId);
+            const isPositive = changeRate >= 0;
+            
+            element.className = isPositive ? 'text-success' : 'text-danger';
+            element.innerHTML = `${isPositive ? '<i class="fas fa-arrow-up"></i>' : '<i class="fas fa-arrow-down"></i>'} ${Math.abs(changeRate).toFixed(2)}%`;
+        }
+        
+        // 生成详细统计数据表格
+        function generateDetailedStats(transactions, startDate, endDate) {
+            const tableBody = document.getElementById('detailed-stats-table-body');
+            
+            // 按日期分组交易数据
+            const transactionsByDate = {};
+            transactions.forEach(transaction => {
+                const dateStr = new Date(transaction.timestamp).toISOString().split('T')[0];
+                if (!transactionsByDate[dateStr]) {
+                    transactionsByDate[dateStr] = [];
+                }
+                transactionsByDate[dateStr].push(transaction);
+            });
+            
+            // 生成日期数组（从开始日期到结束日期）
+            const dateArray = [];
+            const currentDate = new Date(startDate);
+            while (currentDate <= endDate) {
+                dateArray.push(new Date(currentDate));
+                currentDate.setDate(currentDate.getDate() + 1);
+            }
+            
+            // 清空表格
+            tableBody.innerHTML = '';
+            
+            // 添加行数据
+            let totalSales = 0;
+            let totalOrders = 0;
+            let totalTickets = 0;
+            let totalWater = 0;
+            let totalDelivery = 0;
+            let uniqueUsers = new Set();
+            
+            dateArray.forEach(date => {
+                const dateStr = date.toISOString().split('T')[0];
+                const dayTransactions = transactionsByDate[dateStr] || [];
+                
+                // 计算当天各项统计
+                const daySales = dayTransactions.reduce((sum, t) => sum + Math.abs(t.amount), 0);
+                const dayOrders = dayTransactions.length;
+                
+                // 统计不同类型的交易
+                const ticketTransactions = dayTransactions.filter(t => t.type === 'purchase');
+                const waterTransactions = dayTransactions.filter(t => t.type === 'use');
+                const deliveryTransactions = dayTransactions.filter(t => t.type === 'delivery');
+                
+                const dayTickets = ticketTransactions.reduce((sum, t) => sum + Math.abs(t.amount), 0);
+                const dayWater = waterTransactions.reduce((sum, t) => sum + (t.unitPrice * t.quantity), 0);
+                const dayDelivery = deliveryTransactions.reduce((sum, t) => sum + Math.abs(t.amount), 0);
+                
+                // 获取当天活跃用户
+                const dayUsers = new Set(dayTransactions.map(t => t.username)).size;
+                
+                // 添加到总计
+                totalSales += daySales;
+                totalOrders += dayOrders;
+                totalTickets += dayTickets;
+                totalWater += dayWater;
+                totalDelivery += dayDelivery;
+                dayTransactions.forEach(t => uniqueUsers.add(t.username));
+                
+                // 创建表格行
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>${date.toLocaleDateString('zh-CN')}</td>
+                    <td>¥${daySales.toFixed(2)}</td>
+                    <td>${dayOrders}</td>
+                    <td>¥${dayTickets.toFixed(2)}</td>
+                    <td>¥${dayWater.toFixed(2)}</td>
+                    <td>¥${dayDelivery.toFixed(2)}</td>
+                    <td>${dayUsers}</td>
+                `;
+                tableBody.appendChild(row);
+            });
+            
+            // 添加总计行
+            const totalRow = document.createElement('tr');
+            totalRow.className = 'table-primary';
+            totalRow.innerHTML = `
+                <td><strong>总计</strong></td>
+                <td><strong>¥${totalSales.toFixed(2)}</strong></td>
+                <td><strong>${totalOrders}</strong></td>
+                <td><strong>¥${totalTickets.toFixed(2)}</strong></td>
+                <td><strong>¥${totalWater.toFixed(2)}</strong></td>
+                <td><strong>¥${totalDelivery.toFixed(2)}</strong></td>
+                <td><strong>${uniqueUsers.size}</strong></td>
+            `;
+            tableBody.appendChild(totalRow);
+        }
+        
+        // 渲染销售趋势图表
+        function renderSalesTrendChart(transactions, startDate, endDate) {
+            // 销毁旧图表
+            if (salesTrendChart) {
+                salesTrendChart.destroy();
+            }
+            
+            // 按日期分组数据
+            const dates = [];
+            const dailySales = [];
+            const dailyTickets = [];
+            const dailyWater = [];
+            const dailyDelivery = [];
+            
+            // 生成日期数组
+            const currentDate = new Date(startDate);
+            while (currentDate <= endDate) {
+                const dateStr = currentDate.toISOString().split('T')[0];
+                dates.push(dateStr);
+                dailySales.push(0);
+                dailyTickets.push(0);
+                dailyWater.push(0);
+                dailyDelivery.push(0);
+                currentDate.setDate(currentDate.getDate() + 1);
+            }
+            
+            // 填充数据
+            transactions.forEach(transaction => {
+                const dateStr = new Date(transaction.timestamp).toISOString().split('T')[0];
+                const index = dates.indexOf(dateStr);
+                
+                if (index !== -1) {
+                    const amount = Math.abs(transaction.amount);
+                    dailySales[index] += amount;
+                    
+                    switch (transaction.type) {
+                        case 'purchase':
+                            dailyTickets[index] += amount;
+                            break;
+                        case 'use':
+                            dailyWater[index] += transaction.unitPrice * transaction.quantity;
+                            break;
+                        case 'delivery':
+                            dailyDelivery[index] += amount;
+                            break;
+                    }
+                }
+            });
+            
+            // 创建图表
+            const ctx = document.getElementById('sales-trend-chart').getContext('2d');
+            salesTrendChart = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: dates.map(dateStr => {
+                        const date = new Date(dateStr);
+                        return `${date.getMonth() + 1}/${date.getDate()}`;
+                    }),
+                    datasets: [
+                        {
+                            label: '总销售额',
+                            data: dailySales,
+                            borderColor: '#007bff',
+                            backgroundColor: 'rgba(0, 123, 255, 0.1)',
+                            fill: true,
+                            tension: 0.4
+                        },
+                        {
+                            label: '水票销售',
+                            data: dailyTickets,
+                            borderColor: '#28a745',
+                            backgroundColor: 'transparent',
+                            tension: 0.4
+                        },
+                        {
+                            label: '水销售',
+                            data: dailyWater,
+                            borderColor: '#17a2b8',
+                            backgroundColor: 'transparent',
+                            tension: 0.4
+                        },
+                        {
+                            label: '外送服务',
+                            data: dailyDelivery,
+                            borderColor: '#ffc107',
+                            backgroundColor: 'transparent',
+                            tension: 0.4
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'top',
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            ticks: {
+                                callback: function(value) {
+                                    return '¥' + value;
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+        }
+        
+        // 渲染收入来源分析图表
+        function renderRevenueSourcesChart(transactions) {
+            // 销毁旧图表
+            if (revenueSourcesChart) {
+                revenueSourcesChart.destroy();
+            }
+            
+            // 计算各项收入
+            const ticketRevenue = transactions
+                .filter(t => t.type === 'purchase')
+                .reduce((sum, t) => sum + Math.abs(t.amount), 0);
+            
+            const waterRevenue = transactions
+                .filter(t => t.type === 'use')
+                .reduce((sum, t) => sum + (t.unitPrice * t.quantity), 0);
+            
+            const deliveryRevenue = transactions
+                .filter(t => t.type === 'delivery')
+                .reduce((sum, t) => sum + Math.abs(t.amount), 0);
+            
+            const rechargeRevenue = transactions
+                .filter(t => t.type === 'recharge')
+                .reduce((sum, t) => sum + Math.abs(t.amount), 0);
+            
+            // 创建图表
+            const ctx = document.getElementById('revenue-sources-chart').getContext('2d');
+            revenueSourcesChart = new Chart(ctx, {
+                type: 'doughnut',
+                data: {
+                    labels: ['水票销售', '水销售', '外送服务', '账户充值'],
+                    datasets: [{
+                        data: [ticketRevenue, waterRevenue, deliveryRevenue, rechargeRevenue],
+                        backgroundColor: [
+                            '#28a745',
+                            '#17a2b8',
+                            '#ffc107',
+                            '#6f42c1'
+                        ],
+                        borderWidth: 2,
+                        borderColor: '#fff'
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'bottom',
+                        },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    const label = context.label || '';
+                                    const value = context.raw;
+                                    const total = context.dataset.data.reduce((a, b) => a + b, 0);
+                                    const percentage = total > 0 ? ((value / total) * 100).toFixed(1) : 0;
+                                    return `${label}: ¥${value.toFixed(2)} (${percentage}%)`;
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+        }
+        
+        // 渲染用户增长趋势图表
+        function renderUserGrowthChart(users, startDate, endDate) {
+            // 销毁旧图表
+            if (userGrowthChart) {
+                userGrowthChart.destroy();
+            }
+            
+            // 计算每个月新增用户数量
+            const monthlyUsers = {};
+            
+            // 初始化月份数据
+            const currentDate = new Date(startDate);
+            currentDate.setDate(1);
+            
+            while (currentDate <= endDate) {
+                const monthKey = `${currentDate.getFullYear()}-${String(currentDate.getMonth() + 1).padStart(2, '0')}`;
+                monthlyUsers[monthKey] = 0;
+                currentDate.setMonth(currentDate.getMonth() + 1);
+            }
+            
+            // 统计新增用户
+            users.forEach(user => {
+                if (user.createdAt) {
+                    const userDate = new Date(user.createdAt);
+                    if (userDate >= startDate && userDate <= endDate) {
+                        const monthKey = `${userDate.getFullYear()}-${String(userDate.getMonth() + 1).padStart(2, '0')}`;
+                        if (monthlyUsers[monthKey] !== undefined) {
+                            monthlyUsers[monthKey]++;
+                        }
+                    }
+                }
+            });
+            
+            // 准备图表数据
+            const labels = Object.keys(monthlyUsers).sort();
+            const data = labels.map(key => monthlyUsers[key]);
+            
+            // 创建图表
+            const ctx = document.getElementById('user-growth-chart').getContext('2d');
+            userGrowthChart = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: labels.map(key => {
+                        const [year, month] = key.split('-');
+                        return `${year}年${month}月`;
+                    }),
+                    datasets: [{
+                        label: '新增用户',
+                        data: data,
+                        backgroundColor: '#007bff',
+                        borderWidth: 0
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            display: false
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            ticks: {
+                                stepSize: 1
+                            }
+                        }
+                    }
+                }
+            });
+        }
+        
+        // 渲染商品销售排行图表
+        function renderProductRankingChart(transactions) {
+            // 销毁旧图表
+            if (productRankingChart) {
+                productRankingChart.destroy();
+            }
+            
+            // 统计各商品销售量和销售额
+            const productStats = {};
+            
+            transactions.forEach(transaction => {
+                const productName = transaction.itemName || '未命名商品';
+                if (!productStats[productName]) {
+                    productStats[productName] = {
+                        quantity: 0,
+                        revenue: 0
+                    };
+                }
+                
+                productStats[productName].quantity += transaction.quantity || 0;
+                productStats[productName].revenue += Math.abs(transaction.amount);
+            });
+            
+            // 按销售额排序
+            const sortedProducts = Object.entries(productStats)
+                .sort(([,a], [,b]) => b.revenue - a.revenue)
+                .slice(0, 8);
+            
+            const labels = sortedProducts.map(([name]) => name);
+            const revenues = sortedProducts.map(([, stats]) => stats.revenue);
+            
+            // 创建图表
+            const ctx = document.getElementById('product-ranking-chart').getContext('2d');
+            productRankingChart = new Chart(ctx, {
+                type: 'horizontalBar',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        label: '销售额',
+                        data: revenues,
+                        backgroundColor: '#dc3545',
+                        borderWidth: 0
+                    }]
+                },
+                options: {
+                    indexAxis: 'y',
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            display: false
+                        }
+                    },
+                    scales: {
+                        x: {
+                            beginAtZero: true,
+                            ticks: {
+                                callback: function(value) {
+                                    return '¥' + value;
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+        }
+        
+        // 渲染库存状态图表
+        function renderInventoryStatusChart(inventory) {
+            // 销毁旧图表
+            if (inventoryStatusChart) {
+                inventoryStatusChart.destroy();
+            }
+            
+            // 准备库存数据
+            const labels = [];
+            const quantities = [];
+            const colors = [];
+            
+            // 库存数据处理
+            const inventoryItems = [
+                { name: '普通水票', key: 'waterTicket1' },
+                { name: '优惠水票', key: 'waterTicket2' },
+                { name: '普通饮用水', key: 'water1' },
+                { name: '大桶纯净水', key: 'water2' }
+            ];
+            
+            inventoryItems.forEach(item => {
+                const quantity = inventory[item.key] || 0;
+                labels.push(item.name);
+                quantities.push(quantity);
+                
+                // 根据库存水平设置颜色
+                if (quantity === 0) {
+                    colors.push('#dc3545'); // 红色 - 缺货
+                } else if (quantity < 100) {
+                    colors.push('#ffc107'); // 黄色 - 库存不足
+                } else {
+                    colors.push('#28a745'); // 绿色 - 库存充足
+                }
+            });
+            
+            // 创建图表
+            const ctx = document.getElementById('inventory-status-chart').getContext('2d');
+            inventoryStatusChart = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        label: '库存数量',
+                        data: quantities,
+                        backgroundColor: colors,
+                        borderWidth: 0
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            display: false
+                        },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    const value = context.raw;
+                                    if (value === 0) {
+                                        return `库存数量: ${value} (缺货)`;
+                                    } else if (value < 100) {
+                                        return `库存数量: ${value} (库存不足)`;
+                                    } else {
+                                        return `库存数量: ${value} (库存充足)`;
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            ticks: {
+                                stepSize: 50
+                            }
+                        }
+                    }
+                }
+            });
+        }
+        
+        // 渲染外送服务统计图表
+        function renderDeliveryStatsChart(transactions) {
+            // 销毁旧图表
+            if (deliveryStatsChart) {
+                deliveryStatsChart.destroy();
+            }
+            
+            // 获取所有外送交易
+            const deliveryTransactions = transactions.filter(t => t.type === 'delivery');
+            
+            // 按日期分组
+            const dailyDelivery = {};
+            const startDate = new Date();
+            startDate.setDate(startDate.getDate() - 30);
+            
+            // 初始化最近30天的数据
+            for (let i = 0; i < 30; i++) {
+                const date = new Date(startDate);
+                date.setDate(date.getDate() + i);
+                const dateStr = date.toISOString().split('T')[0];
+                dailyDelivery[dateStr] = 0;
+            }
+            
+            // 统计每天的外送服务
+            deliveryTransactions.forEach(transaction => {
+                const dateStr = new Date(transaction.timestamp).toISOString().split('T')[0];
+                if (dailyDelivery[dateStr] !== undefined) {
+                    dailyDelivery[dateStr]++;
+                }
+            });
+            
+            // 准备图表数据
+            const labels = Object.keys(dailyDelivery).sort();
+            const data = labels.map(date => dailyDelivery[date]);
+            
+            // 创建图表
+            const ctx = document.getElementById('delivery-stats-chart').getContext('2d');
+            deliveryStatsChart = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: labels.map(dateStr => {
+                        const date = new Date(dateStr);
+                        return `${date.getMonth() + 1}/${date.getDate()}`;
+                    }),
+                    datasets: [{
+                        label: '外送订单数量',
+                        data: data,
+                        borderColor: '#ffc107',
+                        backgroundColor: 'rgba(255, 193, 7, 0.1)',
+                        fill: true,
+                        tension: 0.4
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'top',
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            ticks: {
+                                stepSize: 1
+                            }
+                        }
+                    }
+                }
+            });
+        }
+        
+        // 导出统计报告
+        function exportStatisticsReport() {
+            try {
+                // 获取当前统计数据
+                const allTransactions = getAllTransactions();
+                const allUsers = getAllUsers();
+                const inventory = getInventory();
+                const { startDate, endDate } = getDateRangeForStats(currentDateRange);
+                
+                // 筛选数据
+                const filteredTransactions = allTransactions.filter(t => {
+                    const transactionDate = new Date(t.timestamp);
+                    return transactionDate >= startDate && transactionDate <= endDate;
+                });
+                
+                // 准备报告数据
+                const reportData = {
+                    reportDate: new Date().toISOString(),
+                    dateRange: {
+                        type: currentDateRange,
+                        startDate: startDate.toISOString(),
+                        endDate: endDate.toISOString()
+                    },
+                    summary: {
+                        totalSales: filteredTransactions.reduce((sum, t) => sum + Math.abs(t.amount), 0),
+                        transactionCount: filteredTransactions.length,
+                        activeUsers: new Set(filteredTransactions.map(t => t.username)).size,
+                        totalUsers: allUsers.length,
+                        deliveryOrders: filteredTransactions.filter(t => t.type === 'delivery').length
+                    },
+                    detailedTransactions: filteredTransactions,
+                    inventoryStatus: inventory
+                };
+                
+                // 创建JSON字符串
+                const jsonStr = JSON.stringify(reportData, null, 2);
+                
+                // 创建Blob并下载
+                const blob = new Blob([jsonStr], { type: 'application/json' });
+                const url = URL.createObjectURL(blob);
+                const link = document.createElement('a');
+                link.href = url;
+                link.download = `统计报告_${new Date().toISOString().slice(0, 10)}.json`;
+                document.body.appendChild(link);
+                link.click();
+                document.body.removeChild(link);
+                URL.revokeObjectURL(url);
+                
+                showMessage('统计报告导出成功', 'success');
+                
+            } catch (error) {
+                console.error('导出统计报告出错:', error);
+                showMessage('导出统计报告失败', 'error');
+            }
+        }
+        
+        // 显示消息
+        function showMessage(message, type = 'info') {
+            const messageBox = document.getElementById('message-box');
+            messageBox.textContent = message;
+            messageBox.className = 'message-box';
+            
+            // 根据消息类型添加样式
+            if (type === 'success') {
+                messageBox.classList.add('message-success');
+            } else if (type === 'error') {
+                messageBox.classList.add('message-error');
+            } else {
+                messageBox.classList.add('message-info');
+            }
+            
+            messageBox.style.display = 'block';
+            
+            // 3秒后自动隐藏
+            setTimeout(() => {
+                messageBox.style.display = 'none';
+            }, 3000);
+        }
+        
+        // 获取所有交易记录
+        function getAllTransactions() {
+            try {
+                const transactions = [];
+                
+                // 从用户数据中提取交易记录
+                const users = getAllUsers() || [];
+                users.forEach(user => {
+                    if (user.transactions && Array.isArray(user.transactions)) {
+                        user.transactions.forEach(transaction => {
+                            // 添加用户信息到交易记录中
+                            transactions.push({
+                                ...transaction,
+                                username: user.username,
+                                userName: user.name
+                            });
+                        });
+                    }
+                });
+                
+                return transactions;
+            } catch (error) {
+                console.error('获取所有交易记录出错:', error);
+                return [];
+            }
+        }
+        
+        // 获取所有用户
+        function getAllUsers() {
+            try {
+                // 尝试从本地存储获取用户数据
+                const usersData = safeLocalStorageGetItem('users');
+                return usersData ? JSON.parse(usersData) : [];
+            } catch (error) {
+                console.error('获取用户数据出错:', error);
+                return [];
+            }
+        }
+        
+        // 获取库存数据
+        function getInventory() {
+            try {
+                // 尝试从本地存储获取库存数据
+                const inventoryData = safeLocalStorageGetItem('inventory');
+                return inventoryData ? JSON.parse(inventoryData) : {
+                    waterTicket1: 1000, // 普通水票
+                    waterTicket2: 500,  // 优惠水票
+                    water1: 800,        // 普通饮用水
+                    water2: 300         // 大桶纯净水
+                };
+            } catch (error) {
+                console.error('获取库存数据出错:', error);
+                return {
+                    waterTicket1: 1000,
+                    waterTicket2: 500,
+                    water1: 800,
+                    water2: 300
+                };
+            }
+        }
+        
+        // 页面加载时检查登录状态
+        document.addEventListener('DOMContentLoaded', function() {
+            const rootPath = getCorrectRootPath();
+            
+            try {
+                // 检查登录状态
+                if (!isLoggedIn()) {
+                    console.log('未登录，重定向到登录页');
+                    // 根据环境使用正确的路径
+                    if (window.location.protocol === 'file:') {
+                        window.location.href = '../index.html';
+                    } else {
+                        window.location.href = `${rootPath}/index.html`;
+                    }
+                    return;
+                }
+                
+                const currentUser = getCurrentUser();
+                // 验证用户角色
+                if (!currentUser || currentUser.role !== 'admin') {
+                    console.log('用户角色不正确或获取失败');
+                    logout();
+                    return;
+                }
+                
+                // 更新用户信息
+                document.getElementById('user-name').textContent = currentUser.name || '未知管理员';
+                
+                // 加载统计数据
+                loadStatistics();
+                
+                // 退出登录事件
+                document.getElementById('logout-btn').addEventListener('click', function() {
+                    logout();
+                });
+                
+                // 刷新统计数据按钮事件
+                document.getElementById('refresh-stats-btn').addEventListener('click', function() {
+                    loadStatistics();
+                    showMessage('统计数据已更新', 'success');
+                });
+                
+                // 导出报告按钮事件
+                document.getElementById('export-stats-btn').addEventListener('click', exportStatisticsReport);
+                
+                // 应用时间范围按钮事件
+                document.getElementById('apply-date-range-btn').addEventListener('click', function() {
+                    currentDateRange = document.getElementById('stats-date-range').value;
+                    loadStatistics();
+                    showMessage('时间范围已更新', 'success');
+                });
+                
+                // 添加调试信息
+                console.log('当前环境:', window.location.protocol === 'file:' ? '本地文件系统' : 'Web服务器');
+                console.log('推断的根路径:', rootPath);
+                
+            } catch (error) {
+                console.error('检查登录状态时出错:', error);
+                // 出错时重定向到登录页
+                if (window.location.protocol === 'file:') {
+                    window.location.href = '../index.html';
+                } else {
+                    window.location.href = `${rootPath}/index.html`;
+                }
+            }
+        });
+    </script>
+</body>
+</html>

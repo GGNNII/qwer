@@ -1,0 +1,471 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>学生仪表盘 - 水票管理系统</title>
+    <!-- 引入Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- 引入Font Awesome图标 -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <!-- 引入Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- 引入自定义CSS -->
+    <link rel="stylesheet" href="../css/style.css">
+    <!-- 引入工具函数 -->
+    <script src="../js/utils.js"></script>
+</head>
+<body>
+    <!-- 导航栏 -->
+    <nav class="navbar navbar-expand-lg navbar-dark">
+        <div class="container-fluid">
+            <a class="navbar-brand" href="dashboard.html">水票管理系统</a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto">
+                    <li class="nav-item">
+                        <a class="nav-link" href="#" id="notification-btn">
+                            <i class="fas fa-bell"></i>
+                            <span class="badge bg-danger" id="notification-count">0</span>
+                        </a>
+                    </li>
+                    <li class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle" href="#" id="user-dropdown" role="button" data-bs-toggle="dropdown">
+                            <i class="fas fa-user"></i> <span id="user-name">用户</span>
+                        </a>
+                        <ul class="dropdown-menu dropdown-menu-end">
+                            <li><a class="dropdown-item" href="profile.html">个人信息</a></li>
+                            <li><hr class="dropdown-divider"></li>
+                            <li><a class="dropdown-item" href="#" id="logout-btn">退出登录</a></li>
+                        </ul>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+    
+    <div class="container-fluid">
+        <div class="row">
+            <!-- 侧边栏 -->
+            <div class="col-md-3 sidebar">
+                <nav class="nav flex-column">
+                    <a class="nav-link active" href="dashboard.html">
+                        <i class="fas fa-home"></i> 仪表盘
+                    </a>
+                    <a class="nav-link" href="purchase.html">
+                        <i class="fas fa-shopping-cart"></i> 购买水票
+                    </a>
+                    <a class="nav-link" href="transactions.html">
+                        <i class="fas fa-exchange-alt"></i> 交易记录
+                    </a>
+                    <a class="nav-link" href="balance.html">
+                        <i class="fas fa-wallet"></i> 余额管理
+                    </a>
+                    <a class="nav-link" href="notifications.html">
+                        <i class="fas fa-bell"></i> 通知中心
+                    </a>
+                    <a class="nav-link" href="settings.html">
+                        <i class="fas fa-cog"></i> 设置
+                    </a>
+                </nav>
+            </div>
+            
+            <!-- 主内容区域 -->
+            <div class="col-md-9 main-content">
+                <div class="fade-in">
+                    <h1 class="mb-4">欢迎回来，<span id="welcome-name">学生</span>！</h1>
+                    
+                    <!-- 统计卡片 -->
+                    <div class="row mb-4">
+                        <div class="col-md-4">
+                            <div class="stats-card bg-primary">
+                                <div class="stats-number" id="balance-amount">¥0</div>
+                                <div class="stats-label">账户余额</div>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="stats-card bg-secondary">
+                                <div class="stats-number" id="total-purchase">0</div>
+                                <div class="stats-label">累计购买</div>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="stats-card bg-success">
+                                <div class="stats-number" id="available-tickets">0</div>
+                                <div class="stats-label">可用水票</div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- 最近交易记录 -->
+                    <div class="card">
+                        <div class="card-header">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <h5>最近交易记录</h5>
+                                <a href="transactions.html" class="btn btn-sm btn-outline-light">查看全部</a>
+                            </div>
+                        </div>
+                        <div class="card-body">
+                            <div class="table-responsive">
+                                <table class="table">
+                                    <thead>
+                                        <tr>
+                                            <th>日期</th>
+                                            <th>数量</th>
+                                            <th>金额</th>
+                                            <th>状态</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="recent-transactions">
+                                        <tr>
+                                            <td colspan="4" class="text-center">暂无交易记录</td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- 购买趋势图表 -->
+                    <div class="card mt-4">
+                        <div class="card-header">
+                            <h5>购买趋势</h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="chart-container">
+                                <canvas id="purchase-chart"></canvas>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- 库存状态提示 -->
+                    <div class="card mt-4">
+                        <div class="card-header bg-warning text-white">
+                            <h5><i class="fas fa-info-circle"></i> 库存状态</h5>
+                        </div>
+                        <div class="card-body">
+                            <p>当前水票库存充足，可正常购买。</p>
+                            <div class="progress">
+                                <div class="progress-bar bg-success" id="inventory-progress" role="progressbar" style="width: 100%" aria-valuenow="100" aria-valuemin="0" aria-valuemax="100"></div>
+                            </div>
+                            <div class="d-flex justify-content-between mt-2">
+                                <span>可用: <span id="inventory-available">0</span></span>
+                                <span>总计: <span id="inventory-total">0</span></span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- 消息提示框 -->
+    <div id="message-box" class="message-box" style="display: none;"></div>
+    
+    <!-- 引入Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+    <!-- 引入工具函数 -->
+    <script src="../js/utils.js"></script>
+    
+    <script>
+        // 获取正确的根路径 - 适配本地文件系统和Web服务器环境
+        function getCorrectRootPath() {
+            // 检查是否是本地文件系统环境
+            if (window.location.protocol === 'file:') {
+                // 本地文件系统环境，返回相对路径的父目录
+                return '..';
+            }
+            
+            // 尝试使用工具函数
+            if (typeof getRepoBasePath === 'function') {
+                return getRepoBasePath();
+            }
+            
+            // 备选方案：根据当前URL推断
+            const pathname = window.location.pathname;
+            if (pathname.includes('/student/')) {
+                // 如果在student目录下，返回上层目录
+                return pathname.substring(0, pathname.lastIndexOf('/student/'));
+            }
+            
+            // 默认返回
+            return '/水票计划书';
+        }
+        
+        // 加载仪表盘数据
+        function loadDashboardData() {
+            const currentUser = getCurrentUser();
+            if (!currentUser) return;
+            
+            // 更新余额显示
+            document.getElementById('balance-amount').textContent = `¥${currentUser.balance}`;
+            
+            // 获取交易记录
+            const transactions = getUserTransactions(currentUser.username);
+            
+            // 计算累计购买数量（区分水票和直接购水）
+            const ticketTransactions = transactions.filter(t => t.type !== 'direct_water');
+            const directWaterTransactions = transactions.filter(t => t.type === 'direct_water');
+            
+            const totalPurchase = ticketTransactions.reduce((sum, t) => sum + t.quantity, 0);
+            document.getElementById('total-purchase').textContent = totalPurchase;
+            
+            // 计算已使用的水票数量
+            const usedTickets = directWaterTransactions.reduce((sum, t) => sum + t.quantity, 0);
+            document.getElementById('available-tickets').textContent = Math.max(0, totalPurchase - usedTickets);
+            
+            // 显示最近交易记录
+            const recentTransactions = transactions.slice(-5).reverse();
+            const transactionsBody = document.getElementById('recent-transactions');
+            
+            if (recentTransactions.length > 0) {
+                transactionsBody.innerHTML = '';
+                recentTransactions.forEach(transaction => {
+                    const row = document.createElement('tr');
+                    const typeLabel = transaction.type === 'direct_water' ? '直接购水' : '水票购买';
+                    const badgeClass = transaction.type === 'direct_water' ? 'bg-info' : 'bg-success';
+                    
+                    row.innerHTML = `
+                        <td>${transaction.date}</td>
+                        <td>${typeLabel}: ${transaction.quantity} ${transaction.type === 'direct_water' ? '瓶' : '张'}</td>
+                        <td>¥${transaction.totalPrice}</td>
+                        <td><span class="badge ${badgeClass}">成功</span></td>
+                    `;
+                    transactionsBody.appendChild(row);
+                });
+            }
+            
+            // 加载库存信息
+            try {
+                const inventoryJson = safeLocalStorageGetItem('inventory');
+                if (inventoryJson) {
+                    const inventory = JSON.parse(inventoryJson);
+                    
+                    // 水票库存
+                    document.getElementById('inventory-available').textContent = inventory.availableWaterTickets;
+                    document.getElementById('inventory-total').textContent = inventory.totalWaterTickets;
+                    
+                    const progress = (inventory.availableWaterTickets / inventory.totalWaterTickets) * 100;
+                    const progressBar = document.getElementById('inventory-progress');
+                    progressBar.style.width = `${progress}%`;
+                    
+                    // 根据库存状态改变进度条颜色
+                    progressBar.className = 'progress-bar';
+                    if (progress < 20) {
+                        progressBar.classList.add('bg-danger');
+                    } else if (progress < 50) {
+                        progressBar.classList.add('bg-warning');
+                    } else {
+                        progressBar.classList.add('bg-success');
+                    }
+                    
+                    // 饮用水库存
+                    if (inventory.drinkingWater) {
+                        // 添加饮用水库存显示
+                        if (!document.getElementById('water-inventory-section')) {
+                            const cardBody = document.querySelector('.card-body');
+                            const waterInventorySection = document.createElement('div');
+                            waterInventorySection.id = 'water-inventory-section';
+                            waterInventorySection.className = 'mt-4';
+                            waterInventorySection.innerHTML = `
+                                <h6>饮用水库存状态</h6>
+                                <p>当前饮用水库存${inventory.drinkingWater < 100 ? '偏低' : '充足'}，${inventory.drinkingWater < 50 ? '请尽快补充！' : '可正常供应。'}</p>
+                                <div class="progress">
+                                    <div class="progress-bar ${inventory.drinkingWater < 50 ? 'bg-danger' : inventory.drinkingWater < 100 ? 'bg-warning' : 'bg-success'}" 
+                                         role="progressbar" 
+                                         style="width: ${Math.min(100, (inventory.drinkingWater / 200) * 100)}%" 
+                                         aria-valuenow="${inventory.drinkingWater}" 
+                                         aria-valuemin="0" 
+                                         aria-valuemax="200"></div>
+                                </div>
+                                <div class="d-flex justify-content-between mt-2">
+                                    <span>可用: <span id="water-inventory-available">${inventory.drinkingWater}</span></span>
+                                    <span>建议库存: 200</span>
+                                </div>
+                            `;
+                            cardBody.appendChild(waterInventorySection);
+                        } else {
+                            // 更新现有元素
+                            document.getElementById('water-inventory-available').textContent = inventory.drinkingWater;
+                        }
+                    }
+                }
+            } catch (error) {
+                console.error('加载库存信息出错:', error);
+            }
+            
+            // 初始化图表
+            // 按日期分组交易数据
+            const dateGroups = {};
+            const waterGroups = {};
+            transactions.forEach(transaction => {
+                const date = transaction.date.split(' ')[0];
+                // 初始化分组
+                if (!dateGroups[date]) dateGroups[date] = 0;
+                if (!waterGroups[date]) waterGroups[date] = 0;
+                
+                // 根据交易类型分组
+                if (transaction.type === 'ticket_purchase') {
+                    dateGroups[date] += transaction.quantity;
+                } else if (transaction.type === 'direct_water') {
+                    waterGroups[date] += transaction.quantity;
+                } else {
+                    // 默认按水票购买处理
+                    dateGroups[date] += transaction.quantity;
+                }
+            });
+            
+            // 获取最近7天的日期
+            const dates = [];
+            const ticketQuantities = [];
+            const waterQuantities = [];
+            for (let i = 6; i >= 0; i--) {
+                const date = new Date();
+                date.setDate(date.getDate() - i);
+                const dateStr = date.toLocaleDateString();
+                dates.push(dateStr);
+                ticketQuantities.push(dateGroups[dateStr] || 0);
+                waterQuantities.push(waterGroups[dateStr] || 0);
+            }
+            
+            initPurchaseChart(dates, ticketQuantities, waterQuantities);
+            
+            // 加载未读通知数量
+            loadUnreadNotificationCount();
+        }
+        
+        // 初始化购买趋势图表
+        function initPurchaseChart(labels, ticketData, waterData) {
+            if (typeof Chart === 'undefined') {
+                console.error('Chart.js 未加载');
+                return;
+            }
+            
+            const ctx = document.getElementById('purchase-chart').getContext('2d');
+            const chart = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        label: '购买水票',
+                        data: ticketData,
+                        backgroundColor: 'rgba(76, 175, 80, 0.8)',
+                        borderColor: '#4caf50',
+                        borderWidth: 1
+                    }, {
+                        label: '直接购水',
+                        data: waterData,
+                        backgroundColor: 'rgba(33, 150, 243, 0.8)',
+                        borderColor: '#2196f3',
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            display: true,
+                            position: 'top'
+                        },
+                        tooltip: {
+                            mode: 'index',
+                            intersect: false
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            ticks: {
+                                stepSize: 1
+                            }
+                        }
+                    }
+                }
+            });
+        }
+        
+        // 加载未读通知数量
+        function loadUnreadNotificationCount() {
+            try {
+                const notifications = getUserNotifications('student');
+                const unreadCount = notifications.filter(n => !n.isRead).length;
+                const badge = document.getElementById('notification-count');
+                
+                if (unreadCount > 0) {
+                    badge.textContent = unreadCount;
+                    badge.style.display = 'inline-block';
+                } else {
+                    badge.style.display = 'none';
+                }
+            } catch (error) {
+                console.error('加载通知数量出错:', error);
+            }
+        }
+        
+        // 获取正确的根路径函数
+        function getCorrectRootPath() {
+            // 使用utils.js中的getRepoBasePath函数获取正确路径
+            if (typeof getRepoBasePath === 'function') {
+                return getRepoBasePath();
+            }
+            // 回退方案，使用更新后的仓库名'qwer'
+            return window.location.protocol === 'file:' ? '' : '/qwer';
+        }
+        
+        // 页面加载时检查登录状态
+        document.addEventListener('DOMContentLoaded', function() {
+            const rootPath = getCorrectRootPath();
+            
+            // 检查登录状态
+                if (!isLoggedIn()) {
+                    console.log('未登录，重定向到登录页');
+                    // 根据环境使用正确的路径
+                    if (window.location.protocol === 'file:') {
+                        window.location.href = '../index.html';
+                    } else {
+                        window.location.href = `${rootPath}/index.html`;
+                    }
+                    return;
+                }
+                
+                const currentUser = getCurrentUser();
+                // 验证用户角色
+                if (!currentUser || currentUser.role !== 'student') {
+                    console.log('用户角色不正确或获取失败');
+                    logout();
+                    return;
+                }
+                
+                // 更新用户信息
+                document.getElementById('user-name').textContent = currentUser.name || '未知用户';
+                document.getElementById('welcome-name').textContent = currentUser.name || '未知用户';
+                
+                // 加载数据
+                loadDashboardData();
+                
+                // 退出登录事件
+                document.getElementById('logout-btn').addEventListener('click', function() {
+                    logout();
+                });
+                
+                // 添加调试信息
+                console.log('当前环境:', window.location.protocol === 'file:' ? '本地文件系统' : 'Web服务器');
+                console.log('推断的根路径:', rootPath);
+                
+                // 通知按钮点击事件
+                document.getElementById('notification-btn').addEventListener('click', function(e) {
+                    e.preventDefault();
+                    window.location.href = 'notifications.html';
+                });
+            } catch (error) {
+                console.error('检查登录状态时出错:', error);
+                // 出错时重定向到登录页
+                window.location.href = `${rootPath}/index.html`;
+            }
+        });
+    </script>
+</body>
+</html>

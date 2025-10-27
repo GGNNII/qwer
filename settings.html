@@ -1,0 +1,639 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>设置 - 水票管理系统</title>
+    <!-- 引入Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- 引入Font Awesome图标 -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <!-- 引入自定义CSS -->
+    <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+    <!-- 导航栏 -->
+    <nav class="navbar navbar-expand-lg navbar-dark">
+        <div class="container-fluid">
+            <a class="navbar-brand" href="dashboard.html">水票管理系统</a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto">
+                    <li class="nav-item">
+                        <a class="nav-link" href="notifications.html" id="notification-btn">
+                            <i class="fas fa-bell"></i>
+                            <span class="badge bg-danger" id="notification-count">0</span>
+                        </a>
+                    </li>
+                    <li class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle" href="#" id="user-dropdown" role="button" data-bs-toggle="dropdown">
+                            <i class="fas fa-user"></i> <span id="user-name">用户</span>
+                        </a>
+                        <ul class="dropdown-menu dropdown-menu-end">
+                            <li><a class="dropdown-item" href="settings.html">设置</a></li>
+                            <li><hr class="dropdown-divider"></li>
+                            <li><a class="dropdown-item" href="#" id="logout-btn">退出登录</a></li>
+                        </ul>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+    
+    <div class="container-fluid">
+        <div class="row">
+            <!-- 侧边栏 -->
+            <div class="col-md-3 sidebar">
+                <nav class="nav flex-column">
+                    <a class="nav-link" href="dashboard.html">
+                        <i class="fas fa-home"></i> 仪表盘
+                    </a>
+                    <a class="nav-link" href="purchase.html">
+                        <i class="fas fa-shopping-cart"></i> 购买水票
+                    </a>
+                    <a class="nav-link" href="transactions.html">
+                        <i class="fas fa-exchange-alt"></i> 交易记录
+                    </a>
+                    <a class="nav-link" href="balance.html">
+                        <i class="fas fa-wallet"></i> 余额管理
+                    </a>
+                    <a class="nav-link" href="notifications.html">
+                        <i class="fas fa-bell"></i> 通知中心
+                    </a>
+                    <a class="nav-link active" href="settings.html">
+                        <i class="fas fa-cog"></i> 设置
+                    </a>
+                </nav>
+            </div>
+            
+            <!-- 主内容区域 -->
+            <div class="col-md-9 main-content">
+                <div class="fade-in">
+                    <h1 class="mb-4">设置</h1>
+                    
+                    <!-- 设置导航 -->
+                    <div class="card mb-4">
+                        <div class="card-body">
+                            <ul class="nav nav-tabs" id="settings-tabs" role="tablist">
+                                <li class="nav-item">
+                                    <a class="nav-link active" id="account-tab" data-bs-toggle="tab" href="#account" role="tab">账户信息</a>
+                                </li>
+                                <li class="nav-item">
+                                    <a class="nav-link" id="password-tab" data-bs-toggle="tab" href="#password" role="tab">修改密码</a>
+                                </li>
+                                <li class="nav-item">
+                                    <a class="nav-link" id="preferences-tab" data-bs-toggle="tab" href="#preferences" role="tab">系统偏好</a>
+                                </li>
+                                <li class="nav-item">
+                                    <a class="nav-link" id="about-tab" data-bs-toggle="tab" href="#about" role="tab">关于系统</a>
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+                    
+                    <!-- 设置内容 -->
+                    <div class="card">
+                        <div class="card-body">
+                            <div class="tab-content" id="settings-tabs-content">
+                                <!-- 账户信息标签页 -->
+                                <div class="tab-pane fade show active" id="account" role="tabpanel">
+                                    <form id="account-form">
+                                        <div class="mb-3">
+                                            <label for="username" class="form-label">用户名</label>
+                                            <input type="text" class="form-control" id="username" readonly>
+                                        </div>
+                                        
+                                        <div class="mb-3">
+                                            <label for="name" class="form-label">姓名</label>
+                                            <input type="text" class="form-control" id="name" placeholder="请输入姓名">
+                                        </div>
+                                        
+                                        <div class="mb-3">
+                                            <label for="student-id" class="form-label">学号</label>
+                                            <input type="text" class="form-control" id="student-id" placeholder="请输入学号">
+                                        </div>
+                                        
+                                        <div class="mb-3">
+                                            <label for="email" class="form-label">电子邮箱</label>
+                                            <input type="email" class="form-control" id="email" placeholder="请输入电子邮箱">
+                                        </div>
+                                        
+                                        <div class="mb-3">
+                                            <label for="phone" class="form-label">手机号码</label>
+                                            <input type="tel" class="form-control" id="phone" placeholder="请输入手机号码">
+                                        </div>
+                                        
+                                        <button type="submit" class="btn btn-primary">保存修改</button>
+                                    </form>
+                                </div>
+                                
+                                <!-- 修改密码标签页 -->
+                                <div class="tab-pane fade" id="password" role="tabpanel">
+                                    <form id="password-form">
+                                        <div class="mb-3">
+                                            <label for="current-password" class="form-label">当前密码</label>
+                                            <input type="password" class="form-control" id="current-password" placeholder="请输入当前密码">
+                                        </div>
+                                        
+                                        <div class="mb-3">
+                                            <label for="new-password" class="form-label">新密码</label>
+                                            <input type="password" class="form-control" id="new-password" placeholder="请输入新密码">
+                                            <div class="form-text">密码长度至少8位，包含字母和数字</div>
+                                        </div>
+                                        
+                                        <div class="mb-3">
+                                            <label for="confirm-password" class="form-label">确认新密码</label>
+                                            <input type="password" class="form-control" id="confirm-password" placeholder="请再次输入新密码">
+                                        </div>
+                                        
+                                        <button type="submit" class="btn btn-primary">修改密码</button>
+                                    </form>
+                                </div>
+                                
+                                <!-- 系统偏好标签页 -->
+                                <div class="tab-pane fade" id="preferences" role="tabpanel">
+                                    <form id="preferences-form">
+                                        <div class="mb-4">
+                                            <h5>通知设置</h5>
+                                            
+                                            <div class="form-check mb-2">
+                                                <input class="form-check-input" type="checkbox" id="notify-purchase" checked>
+                                                <label class="form-check-label" for="notify-purchase">
+                                                    购买水票成功通知
+                                                </label>
+                                            </div>
+                                            
+                                            <div class="form-check mb-2">
+                                                <input class="form-check-input" type="checkbox" id="notify-balance" checked>
+                                                <label class="form-check-label" for="notify-balance">
+                                                    余额变动通知
+                                                </label>
+                                            </div>
+                                            
+                                            <div class="form-check mb-2">
+                                                <input class="form-check-input" type="checkbox" id="notify-stock" checked>
+                                                <label class="form-check-label" for="notify-stock">
+                                                    库存不足提醒
+                                                </label>
+                                            </div>
+                                        </div>
+                                        
+                                        <div class="mb-4">
+                                            <h5>显示设置</h5>
+                                            
+                                            <div class="mb-3">
+                                                <label for="theme" class="form-label">主题</label>
+                                                <select class="form-select" id="theme">
+                                                    <option value="light">浅色</option>
+                                                    <option value="dark">深色</option>
+                                                    <option value="auto">跟随系统</option>
+                                                </select>
+                                            </div>
+                                        </div>
+                                        
+                                        <div class="mb-4">
+                                            <h5>数据设置</h5>
+                                            
+                                            <button type="button" class="btn btn-outline-secondary mb-2" id="export-data-btn">
+                                                <i class="fas fa-file-export"></i> 导出数据
+                                            </button>
+                                            <div class="form-text">导出交易记录和个人信息</div>
+                                        </div>
+                                        
+                                        <button type="submit" class="btn btn-primary">保存偏好设置</button>
+                                    </form>
+                                </div>
+                                
+                                <!-- 关于系统标签页 -->
+                                <div class="tab-pane fade" id="about" role="tabpanel">
+                                    <div class="mb-4">
+                                        <h4>水票管理系统</h4>
+                                        <p>版本: v1.0.0</p>
+                                    </div>
+                                    
+                                    <div class="mb-4">
+                                        <h5>功能说明</h5>
+                                        <ul class="list-unstyled">
+                                            <li class="mb-2"><i class="fas fa-check-circle text-success"></i> 水票在线购买</li>
+                                            <li class="mb-2"><i class="fas fa-check-circle text-success"></i> 交易记录查询</li>
+                                            <li class="mb-2"><i class="fas fa-check-circle text-success"></i> 余额管理</li>
+                                            <li class="mb-2"><i class="fas fa-check-circle text-success"></i> 通知中心</li>
+                                            <li class="mb-2"><i class="fas fa-check-circle text-success"></i> 个人设置</li>
+                                        </ul>
+                                    </div>
+                                    
+                                    <div class="mb-4">
+                                        <h5>使用提示</h5>
+                                        <ul class="list-unstyled">
+                                            <li class="mb-2"><i class="fas fa-info-circle text-info"></i> 请妥善保管您的账号信息</li>
+                                            <li class="mb-2"><i class="fas fa-info-circle text-info"></i> 定期修改密码以保障账户安全</li>
+                                            <li class="mb-2"><i class="fas fa-info-circle text-info"></i> 如遇系统问题，请联系管理员</li>
+                                        </ul>
+                                    </div>
+                                    
+                                    <div>
+                                        <h5>系统环境</h5>
+                                        <div class="bg-light p-3 rounded">
+                                            <p id="browser-info">浏览器信息: 加载中...</p>
+                                            <p id="storage-info">存储状态: 加载中...</p>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- 消息提示框 -->
+    <div id="message-box" class="message-box" style="display: none;"></div>
+    
+    <!-- 引入Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+    <!-- 引入工具函数 -->
+    <script src="../js/utils.js"></script>
+    
+    <script>
+        // 获取正确的根路径 - 适配本地文件系统和Web服务器环境
+        function getCorrectRootPath() {
+            // 检查是否是本地文件系统环境
+            if (window.location.protocol === 'file:') {
+                // 本地文件系统环境，返回相对路径的父目录
+                return '..';
+            }
+            
+            // 尝试使用工具函数
+            if (typeof getRepoBasePath === 'function') {
+                return getRepoBasePath();
+            }
+            
+            // 备选方案：根据当前URL推断
+            const pathname = window.location.pathname;
+            if (pathname.includes('/student/')) {
+                // 如果在student目录下，返回上层目录
+                return pathname.substring(0, pathname.lastIndexOf('/student/'));
+            }
+            
+            // 默认返回
+            return '/水票计划书';
+        }
+        
+        // 加载用户信息到表单
+        function loadUserInfo() {
+            try {
+                const currentUser = getCurrentUser();
+                if (!currentUser) return;
+                
+                document.getElementById('username').value = currentUser.username || '';
+                document.getElementById('name').value = currentUser.name || '';
+                document.getElementById('student-id').value = currentUser.studentId || '';
+                document.getElementById('email').value = currentUser.email || '';
+                document.getElementById('phone').value = currentUser.phone || '';
+                
+            } catch (error) {
+                console.error('加载用户信息出错:', error);
+                showMessage('加载用户信息失败，请重试', 'error');
+            }
+        }
+        
+        // 保存用户信息
+        function saveUserInfo(e) {
+            e.preventDefault();
+            
+            try {
+                const currentUser = getCurrentUser();
+                if (!currentUser) return;
+                
+                // 更新用户信息
+                currentUser.name = document.getElementById('name').value.trim();
+                currentUser.studentId = document.getElementById('student-id').value.trim();
+                currentUser.email = document.getElementById('email').value.trim();
+                currentUser.phone = document.getElementById('phone').value.trim();
+                
+                // 保存到localStorage
+                const users = JSON.parse(safeLocalStorageGetItem('users')) || [];
+                const userIndex = users.findIndex(user => user.username === currentUser.username);
+                
+                if (userIndex !== -1) {
+                    users[userIndex] = currentUser;
+                    safeLocalStorageSetItem('users', JSON.stringify(users));
+                    safeLocalStorageSetItem('currentUser', JSON.stringify(currentUser));
+                    
+                    // 更新导航栏用户名称
+                    document.getElementById('user-name').textContent = currentUser.name || '未知用户';
+                    
+                    showMessage('账户信息已更新', 'success');
+                }
+                
+            } catch (error) {
+                console.error('保存用户信息出错:', error);
+                showMessage('保存失败，请重试', 'error');
+            }
+        }
+        
+        // 修改密码
+        function changePassword(e) {
+            e.preventDefault();
+            
+            try {
+                const currentUser = getCurrentUser();
+                if (!currentUser) return;
+                
+                const currentPassword = document.getElementById('current-password').value;
+                const newPassword = document.getElementById('new-password').value;
+                const confirmPassword = document.getElementById('confirm-password').value;
+                
+                // 验证当前密码
+                if (currentPassword !== currentUser.password) {
+                    showMessage('当前密码不正确', 'error');
+                    return;
+                }
+                
+                // 验证新密码格式
+                if (newPassword.length < 8 || !/[a-zA-Z]/.test(newPassword) || !/[0-9]/.test(newPassword)) {
+                    showMessage('新密码必须至少8位，包含字母和数字', 'error');
+                    return;
+                }
+                
+                // 验证两次输入的密码是否一致
+                if (newPassword !== confirmPassword) {
+                    showMessage('两次输入的新密码不一致', 'error');
+                    return;
+                }
+                
+                // 更新密码
+                const users = JSON.parse(safeLocalStorageGetItem('users')) || [];
+                const userIndex = users.findIndex(user => user.username === currentUser.username);
+                
+                if (userIndex !== -1) {
+                    users[userIndex].password = newPassword;
+                    currentUser.password = newPassword;
+                    
+                    safeLocalStorageSetItem('users', JSON.stringify(users));
+                    safeLocalStorageSetItem('currentUser', JSON.stringify(currentUser));
+                    
+                    // 清空表单
+                    document.getElementById('password-form').reset();
+                    
+                    showMessage('密码修改成功', 'success');
+                }
+                
+            } catch (error) {
+                console.error('修改密码出错:', error);
+                showMessage('修改失败，请重试', 'error');
+            }
+        }
+        
+        // 加载用户偏好设置
+        function loadUserPreferences() {
+            try {
+                const currentUser = getCurrentUser();
+                if (!currentUser) return;
+                
+                // 加载通知设置
+                document.getElementById('notify-purchase').checked = currentUser.preferences?.notifyPurchase ?? true;
+                document.getElementById('notify-balance').checked = currentUser.preferences?.notifyBalance ?? true;
+                document.getElementById('notify-stock').checked = currentUser.preferences?.notifyStock ?? true;
+                
+                // 加载主题设置
+                document.getElementById('theme').value = currentUser.preferences?.theme ?? 'light';
+                
+            } catch (error) {
+                console.error('加载用户偏好设置出错:', error);
+            }
+        }
+        
+        // 保存用户偏好设置
+        function saveUserPreferences(e) {
+            e.preventDefault();
+            
+            try {
+                const currentUser = getCurrentUser();
+                if (!currentUser) return;
+                
+                // 创建偏好设置对象
+                const preferences = {
+                    notifyPurchase: document.getElementById('notify-purchase').checked,
+                    notifyBalance: document.getElementById('notify-balance').checked,
+                    notifyStock: document.getElementById('notify-stock').checked,
+                    theme: document.getElementById('theme').value
+                };
+                
+                // 更新用户偏好设置
+                currentUser.preferences = preferences;
+                
+                // 保存到localStorage
+                const users = JSON.parse(safeLocalStorageGetItem('users')) || [];
+                const userIndex = users.findIndex(user => user.username === currentUser.username);
+                
+                if (userIndex !== -1) {
+                    users[userIndex] = currentUser;
+                    safeLocalStorageSetItem('users', JSON.stringify(users));
+                    safeLocalStorageSetItem('currentUser', JSON.stringify(currentUser));
+                    
+                    // 应用主题设置
+                    applyThemeSetting(preferences.theme);
+                    
+                    showMessage('偏好设置已保存', 'success');
+                }
+                
+            } catch (error) {
+                console.error('保存用户偏好设置出错:', error);
+                showMessage('保存失败，请重试', 'error');
+            }
+        }
+        
+        // 应用主题设置
+        function applyThemeSetting(theme) {
+            // 移除所有主题类
+            document.body.classList.remove('theme-light', 'theme-dark');
+            
+            // 应用新主题
+            if (theme === 'dark') {
+                document.body.classList.add('theme-dark');
+            } else if (theme === 'auto') {
+                // 检测系统偏好
+                if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+                    document.body.classList.add('theme-dark');
+                } else {
+                    document.body.classList.add('theme-light');
+                }
+            } else {
+                // 默认浅色主题
+                document.body.classList.add('theme-light');
+            }
+        }
+        
+        // 导出用户数据
+        function exportUserData() {
+            try {
+                const currentUser = getCurrentUser();
+                if (!currentUser) return;
+                
+                // 收集用户数据
+                const exportData = {
+                    userInfo: {
+                        username: currentUser.username,
+                        name: currentUser.name,
+                        studentId: currentUser.studentId,
+                        email: currentUser.email,
+                        phone: currentUser.phone,
+                        balance: currentUser.balance || 0
+                    },
+                    transactions: getUserTransactions(currentUser.username),
+                    notifications: getUserNotifications(currentUser.username),
+                    exportDate: new Date().toLocaleString('zh-CN')
+                };
+                
+                // 创建JSON字符串
+                const jsonData = JSON.stringify(exportData, null, 2);
+                
+                // 创建下载链接
+                const blob = new Blob([jsonData], { type: 'application/json' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `user_data_${currentUser.username}_${new Date().toISOString().split('T')[0]}.json`;
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                URL.revokeObjectURL(url);
+                
+                showMessage('数据导出成功', 'success');
+                
+            } catch (error) {
+                console.error('导出用户数据出错:', error);
+                showMessage('导出失败，请重试', 'error');
+            }
+        }
+        
+        // 加载系统环境信息
+        function loadSystemInfo() {
+            // 浏览器信息
+            const browserInfo = `浏览器: ${navigator.userAgent}`;
+            document.getElementById('browser-info').textContent = browserInfo;
+            
+            // 检查localStorage是否可用
+            try {
+                window.localStorage.setItem('test_storage', 'test');
+                window.localStorage.removeItem('test_storage');
+                document.getElementById('storage-info').textContent = '存储状态: 可用';
+                document.getElementById('storage-info').classList.add('text-success');
+            } catch (error) {
+                document.getElementById('storage-info').textContent = '存储状态: 不可用，请检查浏览器设置';
+                document.getElementById('storage-info').classList.add('text-danger');
+            }
+        }
+        
+        // 加载未读通知数量
+        function loadUnreadNotificationCount() {
+            try {
+                const currentUser = getCurrentUser();
+                if (currentUser) {
+                    const notifications = getUserNotifications(currentUser.username);
+                    const unreadCount = notifications.filter(n => !n.isRead).length;
+                    const badge = document.getElementById('notification-count');
+                    
+                    if (unreadCount > 0) {
+                        badge.textContent = unreadCount;
+                        badge.style.display = 'inline-block';
+                    } else {
+                        badge.style.display = 'none';
+                    }
+                }
+            } catch (error) {
+                console.error('加载通知数量出错:', error);
+            }
+        }
+        
+        // 显示消息
+        function showMessage(message, type = 'info') {
+            const messageBox = document.getElementById('message-box');
+            messageBox.textContent = message;
+            messageBox.className = 'message-box';
+            
+            // 根据消息类型添加样式
+            if (type === 'success') {
+                messageBox.classList.add('message-success');
+            } else if (type === 'error') {
+                messageBox.classList.add('message-error');
+            } else {
+                messageBox.classList.add('message-info');
+            }
+            
+            messageBox.style.display = 'block';
+            
+            // 3秒后自动隐藏
+            setTimeout(() => {
+                messageBox.style.display = 'none';
+            }, 3000);
+        }
+        
+        // 页面加载时检查登录状态
+        document.addEventListener('DOMContentLoaded', function() {
+            const rootPath = getCorrectRootPath();
+            
+            // 检查登录状态
+            try {
+                if (!isLoggedIn()) {
+                    console.log('未登录，重定向到登录页');
+                    // 根据环境使用正确的路径
+                    if (window.location.protocol === 'file:') {
+                        window.location.href = '../index.html';
+                    } else {
+                        window.location.href = `${rootPath}/index.html`;
+                    }
+                    return;
+                }
+                
+                const currentUser = getCurrentUser();
+                // 验证用户角色
+                if (!currentUser || currentUser.role !== 'student') {
+                    console.log('用户角色不正确或获取失败');
+                    logout();
+                    return;
+                }
+                
+                // 更新用户信息
+                document.getElementById('user-name').textContent = currentUser.name || '未知用户';
+                
+                // 加载表单数据
+                loadUserInfo();
+                loadUserPreferences();
+                loadSystemInfo();
+                loadUnreadNotificationCount();
+                
+                // 表单提交事件
+                document.getElementById('account-form').addEventListener('submit', saveUserInfo);
+                document.getElementById('password-form').addEventListener('submit', changePassword);
+                document.getElementById('preferences-form').addEventListener('submit', saveUserPreferences);
+                
+                // 导出数据按钮事件
+                document.getElementById('export-data-btn').addEventListener('click', exportUserData);
+                
+                // 退出登录事件
+                document.getElementById('logout-btn').addEventListener('click', function() {
+                    logout();
+                });
+                
+                // 添加调试信息
+                console.log('当前环境:', window.location.protocol === 'file:' ? '本地文件系统' : 'Web服务器');
+                console.log('推断的根路径:', rootPath);
+                
+            } catch (error) {
+                console.error('检查登录状态时出错:', error);
+                // 出错时重定向到登录页
+                if (window.location.protocol === 'file:') {
+                    window.location.href = '../index.html';
+                } else {
+                    window.location.href = `${rootPath}/index.html`;
+                }
+            }
+        });
+    </script>
+</body>
+</html>

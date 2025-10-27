@@ -1,0 +1,667 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>购买水票 - 水票管理系统</title>
+    <!-- 引入Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- 引入Font Awesome图标 -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <!-- 引入自定义CSS -->
+    <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+    <!-- 导航栏 -->
+    <nav class="navbar navbar-expand-lg navbar-dark">
+        <div class="container-fluid">
+            <a class="navbar-brand" href="dashboard.html">水票管理系统</a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto">
+                    <li class="nav-item">
+                        <a class="nav-link" href="notifications.html" id="notification-btn">
+                            <i class="fas fa-bell"></i>
+                            <span class="badge bg-danger" id="notification-count">0</span>
+                        </a>
+                    </li>
+                    <li class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle" href="#" id="user-dropdown" role="button" data-bs-toggle="dropdown">
+                            <i class="fas fa-user"></i> <span id="user-name">用户</span>
+                        </a>
+                        <ul class="dropdown-menu dropdown-menu-end">
+                            <li><a class="dropdown-item" href="profile.html">个人信息</a></li>
+                            <li><hr class="dropdown-divider"></li>
+                            <li><a class="dropdown-item" href="#" id="logout-btn">退出登录</a></li>
+                        </ul>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+    
+    <div class="container-fluid">
+        <div class="row">
+            <!-- 侧边栏 -->
+            <div class="col-md-3 sidebar">
+                <nav class="nav flex-column">
+                    <a class="nav-link" href="dashboard.html">
+                        <i class="fas fa-home"></i> 仪表盘
+                    </a>
+                    <a class="nav-link active" href="purchase.html">
+                        <i class="fas fa-shopping-cart"></i> 购买水票
+                    </a>
+                    <a class="nav-link" href="transactions.html">
+                        <i class="fas fa-exchange-alt"></i> 交易记录
+                    </a>
+                    <a class="nav-link" href="balance.html">
+                        <i class="fas fa-wallet"></i> 余额管理
+                    </a>
+                    <a class="nav-link" href="notifications.html">
+                        <i class="fas fa-bell"></i> 通知中心
+                    </a>
+                    <a class="nav-link" href="settings.html">
+                        <i class="fas fa-cog"></i> 设置
+                    </a>
+                </nav>
+            </div>
+            
+            <!-- 主内容区域 -->
+            <div class="col-md-9 main-content">
+                <div class="fade-in">
+                    <h1 class="mb-4">购买水票/饮用水</h1>
+                    <p class="text-muted">选择购买水票或直接购买饮用水，享受便捷的外送服务</p>
+                    
+                    <!-- 购买表单 -->
+                    <div class="card">
+                        <div class="card-header">
+                            <h5>购买信息</h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="mb-4">
+                                <label class="form-label">当前余额：<span id="current-balance" class="text-primary">¥0</span></label>
+                            </div>
+                            
+                            <!-- 购买类型选择 -->
+                            <div class="mb-4">
+                                <label for="purchase-type" class="form-label">购买类型</label>
+                                <select class="form-select" id="purchase-type">
+                                    <option value="tickets">购买水票</option>
+                                    <option value="water">直接购买饮用水</option>
+                                </select>
+                            </div>
+                            
+                            <!-- 水票购买选项 -->
+                            <div id="ticket-options">
+                                <div class="mb-4">
+                                    <label class="form-label">水票数量</label>
+                                    <div class="input-group">
+                                        <button class="btn btn-outline-secondary" type="button" id="decrease-btn">-</button>
+                                        <input type="number" class="form-control text-center" id="quantity-input" min="1" max="100" value="10">
+                                        <button class="btn btn-outline-secondary" type="button" id="increase-btn">+</button>
+                                    </div>
+                                </div>
+                                
+                                <div class="mb-4">
+                                    <label class="form-label">水票单价：¥2.00</label>
+                                </div>
+                                
+                                <div class="mb-4">
+                                    <label class="form-label">库存状态：<span id="inventory-status" class="text-success">充足</span></label>
+                                </div>
+                            </div>
+                            
+                            <!-- 饮用水购买选项 -->
+                            <div id="water-options" style="display: none;">
+                                <div class="mb-4">
+                                    <label class="form-label">饮用水数量（桶）</label>
+                                    <div class="input-group">
+                                        <button class="btn btn-outline-secondary" type="button" id="decrease-water-btn">-</button>
+                                        <input type="number" class="form-control text-center" id="water-quantity-input" min="1" max="10" value="1">
+                                        <button class="btn btn-outline-secondary" type="button" id="increase-water-btn">+</button>
+                                    </div>
+                                </div>
+                                
+                                <div class="mb-4">
+                                    <label class="form-label">饮用水单价：¥15.00/桶</label>
+                                </div>
+                                
+                                <!-- 外送服务选项 -->
+                                <div class="mb-4">
+                                    <div class="form-check form-switch">
+                                        <input class="form-check-input" type="checkbox" id="delivery-option">
+                                        <label class="form-check-label" for="delivery-option">
+                                            需要外送服务 <span class="text-muted">(+¥5.00)</span>
+                                        </label>
+                                    </div>
+                                </div>
+                                
+                                <!-- 配送信息 -->
+                                <div id="delivery-info" style="display: none;">
+                                    <div class="mb-3">
+                                        <label for="delivery-address" class="form-label">配送地址</label>
+                                        <input type="text" class="form-control" id="delivery-address" placeholder="请输入详细地址">
+                                    </div>
+                                    <div class="mb-3">
+                                        <label for="delivery-time" class="form-label">期望送达时间</label>
+                                        <select class="form-select" id="delivery-time">
+                                            <option value="morning">上午 (8:00-12:00)</option>
+                                            <option value="afternoon" selected>下午 (14:00-18:00)</option>
+                                        </select>
+                                    </div>
+                                    <div class="mb-3">
+                                        <label for="contact-phone" class="form-label">联系电话</label>
+                                        <input type="tel" class="form-control" id="contact-phone" placeholder="请输入联系电话">
+                                    </div>
+                                </div>
+                                
+                                <div class="mb-4">
+                                    <label class="form-label">饮用水库存状态：<span id="water-inventory-status" class="text-success">充足</span></label>
+                                </div>
+                            </div>
+                            
+                            <!-- 配送费和总价 -->
+                            <div id="delivery-fee-row" style="display: none;">
+                                <div class="mb-4">
+                                    <label class="form-label">配送费：<span id="delivery-fee">¥0.00</span></label>
+                                </div>
+                            </div>
+                            
+                            <div class="mb-4">
+                                <label class="form-label">总价：<span id="total-price" class="text-danger">¥20.00</span></label>
+                            </div>
+                            
+                            <button type="button" class="btn btn-primary" id="purchase-btn">确认购买</button>
+                        </div>
+                    </div>
+                    
+                    <!-- 购买套餐 -->
+                    <div class="card mt-4">
+                        <div class="card-header">
+                            <h5>推荐套餐</h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="row">
+                                <div class="col-md-4">
+                                    <div class="package-card">
+                                        <h6>日常套餐</h6>
+                                        <p>10张水票</p>
+                                        <p class="package-price">¥20.00</p>
+                                        <button class="btn btn-sm btn-outline-primary select-package" data-quantity="10">选择</button>
+                                    </div>
+                                </div>
+                                <div class="col-md-4">
+                                    <div class="package-card">
+                                        <h6>周套餐</h6>
+                                        <p>20张水票</p>
+                                        <p class="package-price">¥40.00</p>
+                                        <button class="btn btn-sm btn-outline-primary select-package" data-quantity="20">选择</button>
+                                    </div>
+                                </div>
+                                <div class="col-md-4">
+                                    <div class="package-card">
+                                        <h6>月套餐</h6>
+                                        <p>50张水票</p>
+                                        <p class="package-price">¥100.00</p>
+                                        <button class="btn btn-sm btn-outline-primary select-package" data-quantity="50">选择</button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- 购买须知 -->
+                    <div class="card mt-4">
+                        <div class="card-header bg-info text-white">
+                            <h5><i class="fas fa-info-circle"></i> 购买须知</h5>
+                        </div>
+                        <div class="card-body">
+                            <ul class="list-unstyled">
+                                <li><i class="fas fa-check-circle text-success"></i> 水票有效期为购买之日起30天</li>
+                                <li><i class="fas fa-check-circle text-success"></i> 购买后不支持退款</li>
+                                <li><i class="fas fa-check-circle text-success"></i> 可在任意饮水机使用水票</li>
+                                <li><i class="fas fa-check-circle text-success"></i> 外送服务收费标准为每单¥5.00</li>
+                                <li><i class="fas fa-check-circle text-success"></i> 如有问题请联系客服</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- 消息提示框 -->
+    <div id="message-box" class="message-box" style="display: none;"></div>
+    
+    <!-- 引入Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+    <!-- 引入工具函数 -->
+    <script src="../js/utils.js"></script>
+    
+    <script>
+        // 获取正确的根路径 - 适配本地文件系统和Web服务器环境
+        function getCorrectRootPath() {
+            // 检查是否是本地文件系统环境
+            if (window.location.protocol === 'file:') {
+                // 本地文件系统环境，返回相对路径的父目录
+                return '..';
+            }
+            
+            // 尝试使用工具函数
+            if (typeof getRepoBasePath === 'function') {
+                return getRepoBasePath();
+            }
+            
+            // 备选方案：根据当前URL推断
+            const pathname = window.location.pathname;
+            if (pathname.includes('/student/')) {
+                // 如果在student目录下，返回上层目录
+                return pathname.substring(0, pathname.lastIndexOf('/student/'));
+            }
+            
+            // 默认返回
+            return '/水票计划书';
+        }
+        
+        // 更新总价显示
+        function updateTotalPrice() {
+            const purchaseType = document.getElementById('purchase-type').value;
+            let totalPrice = 0;
+            const deliveryFee = 5.00;
+            
+            if (purchaseType === 'tickets') {
+                const quantity = parseInt(document.getElementById('quantity-input').value);
+                const pricePerTicket = 2.00;
+                totalPrice = quantity * pricePerTicket;
+            } else {
+                const quantity = parseInt(document.getElementById('water-quantity-input').value);
+                const pricePerWater = 15.00;
+                const deliveryRequired = document.getElementById('delivery-option').checked;
+                
+                totalPrice = quantity * pricePerWater;
+                
+                if (deliveryRequired) {
+                    totalPrice += deliveryFee;
+                    document.getElementById('delivery-fee').textContent = `¥${deliveryFee.toFixed(2)}`;
+                    document.getElementById('delivery-fee-row').style.display = 'block';
+                } else {
+                    document.getElementById('delivery-fee-row').style.display = 'none';
+                }
+            }
+            
+            document.getElementById('total-price').textContent = `¥${totalPrice.toFixed(2)}`;
+        }
+        
+        // 切换购买类型
+        function togglePurchaseType() {
+            const purchaseType = document.getElementById('purchase-type').value;
+            
+            if (purchaseType === 'tickets') {
+                document.getElementById('ticket-options').style.display = 'block';
+                document.getElementById('water-options').style.display = 'none';
+                document.getElementById('delivery-fee-row').style.display = 'none';
+            } else {
+                document.getElementById('ticket-options').style.display = 'none';
+                document.getElementById('water-options').style.display = 'block';
+                
+                // 检查是否需要显示配送信息
+                const deliveryOption = document.getElementById('delivery-option');
+                document.getElementById('delivery-info').style.display = deliveryOption.checked ? 'block' : 'none';
+                document.getElementById('delivery-fee-row').style.display = deliveryOption.checked ? 'block' : 'none';
+            }
+            
+            updateTotalPrice();
+        }
+        
+        // 购买水票或饮用水
+        function purchase() {
+            try {
+                const currentUser = getCurrentUser();
+                const purchaseType = document.getElementById('purchase-type').value;
+                const totalPrice = parseFloat(document.getElementById('total-price').textContent.replace('¥', ''));
+                
+                // 检查余额
+                if (currentUser.balance < totalPrice) {
+                    showMessage('余额不足，请先充值', 'error');
+                    return;
+                }
+                
+                let transactionData;
+                
+                if (purchaseType === 'tickets') {
+                    // 购买水票
+                    const quantity = parseInt(document.getElementById('quantity-input').value);
+                    
+                    // 检查库存（从管理员端的库存数据获取）
+                    const waterTicketInventoryJson = safeLocalStorageGetItem('waterTicketInventory') || '[]';
+                    const waterTicketInventory = JSON.parse(waterTicketInventoryJson);
+                    const defaultTicket = waterTicketInventory.find(ticket => ticket.name === '普通水票') || waterTicketInventory[0];
+                    
+                    if (!defaultTicket || (defaultTicket.stock || 0) < quantity) {
+                        showMessage('水票库存不足，请减少购买数量', 'error');
+                        return;
+                    }
+                    
+                    // 扣减余额
+                    currentUser.balance = parseFloat((currentUser.balance - totalPrice).toFixed(2));
+                    // 增加水票数量
+                    currentUser.waterTickets = (parseInt(currentUser.waterTickets || 0) + quantity);
+                    updateUserInfo(currentUser);
+                    
+                    // 更新库存
+                    defaultTicket.stock = (defaultTicket.stock || 0) - quantity;
+                    safeLocalStorageSetItem('waterTicketInventory', JSON.stringify(waterTicketInventory));
+                    
+                    transactionData = {
+                        id: Date.now().toString(),
+                        date: new Date().toLocaleString(),
+                        type: 'ticket_purchase',
+                        quantity: quantity,
+                        totalPrice: totalPrice,
+                        status: 'completed'
+                    };
+                    
+                    // 添加通知
+                    addNotification(currentUser.username, '购买成功', `您已成功购买${quantity}张水票`, 'success');
+                    
+                } else {
+                    // 直接购买饮用水
+                    const quantity = parseInt(document.getElementById('water-quantity-input').value);
+                    const deliveryRequired = document.getElementById('delivery-option').checked;
+                    
+                    // 检查库存（从管理员端的库存数据获取）
+                    const waterInventoryJson = safeLocalStorageGetItem('waterInventory') || '[]';
+                    const waterInventory = JSON.parse(waterInventoryJson);
+                    const defaultWater = waterInventory.find(water => water.name === '大桶纯净水') || waterInventory[2];
+                    
+                    if (!defaultWater || (defaultWater.stock || 0) < quantity) {
+                        showMessage('饮用水库存不足，请减少购买数量', 'error');
+                        return;
+                    }
+                    
+                    // 如果需要配送，验证配送信息
+                    if (deliveryRequired) {
+                        const address = document.getElementById('delivery-address').value.trim();
+                        const phone = document.getElementById('contact-phone').value.trim();
+                        
+                        if (!address) {
+                            showMessage('请填写配送地址', 'error');
+                            return;
+                        }
+                        if (!phone) {
+                            showMessage('请填写联系电话', 'error');
+                            return;
+                        }
+                    }
+                    
+                    // 扣减余额
+                    currentUser.balance = parseFloat((currentUser.balance - totalPrice).toFixed(2));
+                    updateUserInfo(currentUser);
+                    
+                    // 更新库存
+                    defaultWater.stock = (defaultWater.stock || 0) - quantity;
+                    safeLocalStorageSetItem('waterInventory', JSON.stringify(waterInventory));
+                    
+                    transactionData = {
+                        id: Date.now().toString(),
+                        date: new Date().toLocaleString(),
+                        type: 'direct_water',
+                        quantity: quantity,
+                        totalPrice: totalPrice,
+                        deliveryRequired: deliveryRequired,
+                        status: deliveryRequired ? 'processing' : 'completed'
+                    };
+                    
+                    if (deliveryRequired) {
+                        transactionData.deliveryAddress = document.getElementById('delivery-address').value.trim();
+                        transactionData.deliveryTime = document.getElementById('delivery-time').value;
+                        transactionData.contactPhone = document.getElementById('contact-phone').value.trim();
+                        transactionData.deliveryFee = 5.00;
+                    }
+                    
+                    // 添加通知
+                    if (deliveryRequired) {
+                        addNotification(currentUser.username, '订单已提交', `您已成功下单${quantity}桶水，配送服务已安排`, 'success');
+                    } else {
+                        addNotification(currentUser.username, '购买成功', `您已成功购买${quantity}桶水`, 'success');
+                    }
+                }
+                
+                // 记录交易
+                let transactions = getUserTransactions(currentUser.username) || [];
+                transactions.push(transactionData);
+                safeLocalStorageSetItem(`transactions_${currentUser.username}`, JSON.stringify(transactions));
+                
+                // 更新页面显示
+                document.getElementById('current-balance').textContent = `¥${currentUser.balance}`;
+                
+                let successMessage;
+                if (purchaseType === 'tickets') {
+                    successMessage = `成功购买${transactionData.quantity}张水票`;
+                } else {
+                    if (transactionData.deliveryRequired) {
+                        successMessage = `成功下单${transactionData.quantity}桶水，配送服务已安排`;
+                    } else {
+                        successMessage = `成功购买${transactionData.quantity}桶水`;
+                    }
+                }
+                
+                showMessage(successMessage, 'success');
+                
+                // 更新通知数量
+                loadUnreadNotificationCount();
+                
+                // 5秒后跳转到交易记录页面
+                setTimeout(() => {
+                    window.location.href = 'transactions.html';
+                }, 5000);
+                
+            } catch (error) {
+                console.error('购买出错:', error);
+                showMessage('购买失败，请重试', 'error');
+            }
+        }
+        
+        // 加载未读通知数量
+        function loadUnreadNotificationCount() {
+            try {
+                const currentUser = getCurrentUser();
+                if (currentUser) {
+                    const notifications = getUserNotifications(currentUser.username) || [];
+                    const unreadCount = notifications.filter(n => !n.isRead).length;
+                    const badge = document.getElementById('notification-count');
+                    
+                    if (unreadCount > 0) {
+                        badge.textContent = unreadCount;
+                        badge.style.display = 'inline-block';
+                    } else {
+                        badge.style.display = 'none';
+                    }
+                }
+            } catch (error) {
+                console.error('加载通知数量出错:', error);
+            }
+        }
+        
+        // 显示消息
+        function showMessage(message, type = 'info') {
+            const messageBox = document.getElementById('message-box');
+            messageBox.textContent = message;
+            messageBox.className = 'message-box';
+            
+            // 根据消息类型添加样式
+            if (type === 'success') {
+                messageBox.classList.add('message-success');
+            } else if (type === 'error') {
+                messageBox.classList.add('message-error');
+            } else {
+                messageBox.classList.add('message-info');
+            }
+            
+            messageBox.style.display = 'block';
+            
+            // 3秒后自动隐藏
+            setTimeout(() => {
+                messageBox.style.display = 'none';
+            }, 3000);
+        }
+        
+        // 页面加载时检查登录状态
+        document.addEventListener('DOMContentLoaded', function() {
+            const rootPath = getCorrectRootPath();
+            
+            // 检查登录状态
+            try {
+                if (!isLoggedIn()) {
+                    console.log('未登录，重定向到登录页');
+                    // 根据环境使用正确的路径
+                    if (window.location.protocol === 'file:') {
+                        window.location.href = '../index.html';
+                    } else {
+                        window.location.href = `${rootPath}/index.html`;
+                    }
+                    return;
+                }
+                
+                const currentUser = getCurrentUser();
+                // 验证用户角色
+                if (!currentUser || currentUser.role !== 'student') {
+                    console.log('用户角色不正确或获取失败');
+                    logout();
+                    return;
+                }
+                
+                // 更新用户信息
+                document.getElementById('user-name').textContent = currentUser.name || '未知用户';
+                document.getElementById('current-balance').textContent = `¥${currentUser.balance || 0}`;
+                
+                // 加载库存信息（从管理员端的库存数据获取）
+                try {
+                    // 水票库存状态
+                    const waterTicketInventoryJson = safeLocalStorageGetItem('waterTicketInventory') || '[]';
+                    const waterTicketInventory = JSON.parse(waterTicketInventoryJson);
+                    const defaultTicket = waterTicketInventory.find(ticket => ticket.name === '普通水票') || waterTicketInventory[0];
+                    
+                    const ticketStatusElement = document.getElementById('inventory-status');
+                    const ticketInventory = defaultTicket?.stock || 0;
+                    if (ticketInventory < 10) {
+                        ticketStatusElement.textContent = '紧张';
+                        ticketStatusElement.className = 'text-warning';
+                    } else if (ticketInventory < 50) {
+                        ticketStatusElement.textContent = '一般';
+                        ticketStatusElement.className = 'text-info';
+                    } else {
+                        ticketStatusElement.textContent = '充足';
+                        ticketStatusElement.className = 'text-success';
+                    }
+                    
+                    // 饮用水库存状态
+                    const waterInventoryJson = safeLocalStorageGetItem('waterInventory') || '[]';
+                    const waterInventory = JSON.parse(waterInventoryJson);
+                    const defaultWater = waterInventory.find(water => water.name === '大桶纯净水') || waterInventory[2];
+                    
+                    const waterStatusElement = document.getElementById('water-inventory-status');
+                    const waterInventoryCount = defaultWater?.stock || 0;
+                    if (waterInventoryCount < 10) {
+                        waterStatusElement.textContent = '紧张';
+                        waterStatusElement.className = 'text-warning';
+                    } else if (waterInventoryCount < 50) {
+                        waterStatusElement.textContent = '一般';
+                        waterStatusElement.className = 'text-info';
+                    } else {
+                        waterStatusElement.textContent = '充足';
+                        waterStatusElement.className = 'text-success';
+                    }
+                    
+                } catch (error) {
+                    console.error('加载库存信息出错:', error);
+                }
+                
+                // 退出登录事件
+                document.getElementById('logout-btn').addEventListener('click', function() {
+                    logout();
+                });
+                
+                // 数量调整按钮事件
+                document.getElementById('decrease-btn').addEventListener('click', function() {
+                    const input = document.getElementById('quantity-input');
+                    if (parseInt(input.value) > 1) {
+                        input.value = parseInt(input.value) - 1;
+                        updateTotalPrice();
+                    }
+                });
+                
+                document.getElementById('increase-btn').addEventListener('click', function() {
+                    const input = document.getElementById('quantity-input');
+                    if (parseInt(input.value) < parseInt(input.max)) {
+                        input.value = parseInt(input.value) + 1;
+                        updateTotalPrice();
+                    }
+                });
+                
+                document.getElementById('decrease-water-btn').addEventListener('click', function() {
+                    const input = document.getElementById('water-quantity-input');
+                    if (parseInt(input.value) > 1) {
+                        input.value = parseInt(input.value) - 1;
+                        updateTotalPrice();
+                    }
+                });
+                
+                document.getElementById('increase-water-btn').addEventListener('click', function() {
+                    const input = document.getElementById('water-quantity-input');
+                    if (parseInt(input.value) < parseInt(input.max)) {
+                        input.value = parseInt(input.value) + 1;
+                        updateTotalPrice();
+                    }
+                });
+                
+                // 购买类型切换事件
+                document.getElementById('purchase-type').addEventListener('change', togglePurchaseType);
+                
+                // 配送选项切换事件
+                document.getElementById('delivery-option').addEventListener('change', function() {
+                    document.getElementById('delivery-info').style.display = this.checked ? 'block' : 'none';
+                    updateTotalPrice();
+                });
+                
+                // 购买按钮事件
+                document.getElementById('purchase-btn').addEventListener('click', function() {
+                    purchase();
+                });
+                
+                // 套餐选择事件
+                document.querySelectorAll('.select-package').forEach(button => {
+                    button.addEventListener('click', function() {
+                        const quantity = this.getAttribute('data-quantity');
+                        document.getElementById('quantity-input').value = quantity;
+                        document.getElementById('purchase-type').value = 'tickets';
+                        togglePurchaseType();
+                    });
+                });
+                
+                // 加载通知数量
+                loadUnreadNotificationCount();
+                
+                // 初始设置
+                updateTotalPrice();
+                togglePurchaseType();
+                
+                // 添加调试信息
+                console.log('当前环境:', window.location.protocol === 'file:' ? '本地文件系统' : 'Web服务器');
+                console.log('推断的根路径:', rootPath);
+                
+            } catch (error) {
+                console.error('检查登录状态时出错:', error);
+                // 出错时重定向到登录页
+                if (window.location.protocol === 'file:') {
+                    window.location.href = '../index.html';
+                } else {
+                    window.location.href = `${rootPath}/index.html`;
+                }
+            }
+        });
+    </script>
+</body>
+</html>
